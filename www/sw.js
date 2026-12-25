@@ -2,9 +2,9 @@
 // bağlantı yoksa ya da üç saniyede cevap gelmezse kayıtlı kopyayı verir.
 const DEPO = 'fisilti-okulu';
 const DOSYALAR = ['./', 'manifest.webmanifest', 'simge-192.png', 'css/stil.css', 'fonts/fonts.css',
-  ...['600', '800'].flatMap(k => ['latin', 'latin-ext'].map(d => `fonts/baloo-2-${d}-${k}-normal.woff2`)),
+  ...['600', '700'].flatMap(k => ['latin', 'latin-ext'].map(d => `fonts/mali-${d}-${k}-normal.woff2`)),
   ...['400', '700'].flatMap(k => ['latin', 'latin-ext'].map(d => `fonts/andika-${d}-${k}-normal.woff2`)),
-  ...['motor', 'sozluk', 'yuzler', 'ses', 'arayuz'].map(d => `js/${d}.js`),
+  ...['motor', 'sozluk', 'resimler', 'yuzler', 'ses', 'arayuz'].map(d => `js/${d}.js`),
   ...['resim-treni', 'ses-avi', 'harf-treni', 'hece-bahcesi', 'cumle-postasi', 'kelime-dostlari', 'cumle-atolyesi', 'haber-ajansi', 'sayi-yolu', 'carpim-pazari',
     'basamak-kulesi', 'oruntu-boncuklari', 'sekil-atolyesi', 'para-kesesi', 'saat-kulesi', 'olcu-dukkani', 'kesir-pastanesi'].map(d => `js/oyunlar/${d}.js`),
 ];
