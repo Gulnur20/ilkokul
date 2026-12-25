@@ -1,0 +1,58 @@
+# Fısıltı Okulu
+
+İlkokul 1-4. sınıflar için kulaktan kulağa oynanan ders oyunları. Bir söz arkadaştan arkadaşa geçer, duyan herkes onu kendi kuralıyla değiştirir. Amaç, arkadaşları doğru sıraya dizip öğretmenin hedefi duymasını sağlamak.
+
+Örnek: 3 sayısını önce 2 ekleyen Ada, sonra 1 çıkaran Efe duyarsa öğretmene 4 olarak ulaşır.
+
+Oyunun mantığı [Dedikodu](https://github.com/Gulnur20/gossip)'dan gelir.
+
+## Oyna
+
+[gulnur20.github.io/ilkokul](https://gulnur20.github.io/ilkokul/): kurulum gerekmez; telefonda, tablette, bilgisayarda ve akıllı tahtada çalışır.
+
+## Oyunlar
+
+| Ders | Oyun | Konu | Sınıf |
+|---|---|---|---|
+| Okuma Yazma | Harf Treni | Beş harf grubuyla kelime kurma | 1 |
+| Okuma Yazma | Hece Bahçesi | Hecelerden kelime kurma | 1, 2 |
+| Okuma Yazma | Cümle Postası | Söz dizimi, büyük harf, noktalama, kesme işareti | 1, 2 |
+| Türkçe | Kelime Dostları | Zıt ve eş anlamlı kelimeler | 2, 3, 4 |
+| Türkçe | Cümle Atölyesi | Olumlu, olumsuz ve soru cümleleri, tekil-çoğul, zaman | 2, 3, 4 |
+| Matematik | Sayı Yolu | Toplama, çıkarma, yuvarlama | 1, 2, 3 |
+| Matematik | Çarpım Pazarı | Çarpma, kalansız bölme, kısa yollar | 2, 3, 4 |
+| Matematik | Basamak Kulesi | Basamak değeri, yuvarlama | 2, 3, 4 |
+| Matematik | Şekil Atölyesi | Üçgen, kare, dikdörtgen, çember | 1, 2 |
+| Matematik | Saat Kulesi | Tam, yarım, çeyrek saat ve dakikalar | 2, 3 |
+| Matematik | Kesir Pastanesi | Pay, payda, denk kesir | 3, 4 |
+
+Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. Dört bölüm türü bulunur: sıraya diz, fazla kişi, boş yerler, geriye doğru.
+
+- Her gün, her sınıfa ayrı bir bulmaca: Günün fısıltısı
+- İlk bölümlerde laf, dizdikçe adım adım görünür
+- Yanlışta süre ya da can kaybı yok; çocuk her adımda ne olduğunu görüp yeniden dener
+- Cihazda Türkçe ses varsa sözler ve kurallar sesli okunur
+- Karne sayfası hangi kazanımda ne kadar ilerlendiğini gösterir ve yazdırılabilir
+- Üyelik ve reklam yok; ilerleme yalnızca o cihazda saklanır
+- Bir kez açıldıktan sonra internetsiz de oynanır
+
+## Müfredat
+
+Konular ve sınırlar Millî Eğitim Bakanlığının Türkiye Yüzyılı Maarif Modeli [İlkokul Türkçe](https://tymm.meb.gov.tr/ogretim-programlari/ders/ilkokul-turkce-dersi) ve [İlkokul Matematik](https://tymm.meb.gov.tr/ogretim-programlari/ders/ilkokul-matematik-dersi) dersi öğretim programlarından alındı. Her konunun kazanımı oyun sayfasında "Öğretmen ve veliler için" başlığı altında yazar. Bu proje Bakanlığın resmî bir yayını değildir.
+
+## Geliştirme
+
+Düz HTML, CSS ve JavaScript; derleme adımı ve bağımlılık yok. Denemek için `www/index.html` dosyasını tarayıcıda açmak yeterli.
+
+```
+node araclar/kontrol.cjs                  # bütün bölümleri denetler
+node araclar/kontrol.cjs sayi --goster    # bir oyunun bulmacalarını çözümleriyle yazar
+```
+
+- `www/js/motor.js`: ortak kurallar, bölüm üretimi, ilerleme
+- `www/js/oyunlar/`: her oyun bir dosya. Yeni oyun için kuralları bu biçimde yazıp `index.html` ve `sw.js` listelerine eklemek yeterli
+- `www/js/sozluk.js`: kelime listesi ve uygunsuz söz süzgeci
+- `www/js/arayuz.js`, `www/css/stil.css`: arayüz
+- `www/` klasörü main dalına her pushta denetlenip GitHub Pages'te yayınlanır (`.github/workflows/sayfa.yml`)
+
+Yazı tipleri: Baloo 2 ve okumayı yeni öğrenenler için tasarlanmış Andika (SIL Open Font License).
