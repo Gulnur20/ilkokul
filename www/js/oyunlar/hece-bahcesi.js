@@ -1,7 +1,7 @@
 // Hece Bahçesi: heceleri ekleyip çıkararak kelime kurma. Durum bir hece dizisidir: ['el', 'ma'].
 (function (O) {
   const hepsi = [...O.KELIMELER.values()];
-  const yaz = d => d.join('');
+  const yaz = d => d.join(''), { kutu } = O, resimli = d => !!O.KELIMELER.get(yaz(d))?.resim;
   const heceler = [...new Set(hepsi.flatMap(k => k.heceler))];
   const cokluk = k => k.heceler.length;
   // Komşusu olmayan kelimeyle başlanmasın diye: hangi hece hangi kelimede kaç kez geçiyor
@@ -10,14 +10,17 @@
   const sik = heceler.filter(h => sayim[h] > 1);
   const uygun = hepsi.filter(k => k.heceler.some(h => sayim[h] > 2) && yaz(k.heceler).length <= 9);
 
+  // 1. sınıfta kısa ve çoğu resimli kelimeler geçer.
+  const kisa = uygun.filter(k => cokluk(k) <= 2 && yaz(k.heceler).length <= 5);
+
   const uzun = 'Kelime çok uzadı!', tek = 'Tek hece kaldı, atamam!';
   const tipler = {
-    basEkle: { kim: ['Ada', 'Efe'], rozet: h => `${h}-…`, kural: h => `Başa “${h}” hecesini koyar`, uygula: (d, h) => (d.length > 4 ? O.hata(uzun) : [h, ...d]) },
-    sonEkle: { kim: ['Defne', 'Arda'], rozet: h => `…-${h}`, kural: h => `Sona “${h}” hecesini koyar`, uygula: (d, h) => (d.length > 4 ? O.hata(uzun) : [...d, h]) },
-    basDegis: { kim: ['Mert', 'Ece'], rozet: h => `▢→${h}`, kural: h => `İlk heceyi “${h}” yapar`, uygula: (d, h) => [h, ...d.slice(1)] },
-    sonDegis: { kim: ['Elif', 'Can'], rozet: h => `▢→${h}`, kural: h => `Son heceyi “${h}” yapar`, uygula: (d, h) => [...d.slice(0, -1), h] },
-    basAt: { kim: ['Umut'], rozet: () => '✂️▢-…', kural: () => 'İlk heceyi atar', uygula: d => (d.length < 2 ? O.hata(tek) : d.slice(1)) },
-    sonAt: { kim: ['Lale'], rozet: () => '…-▢✂️', kural: () => 'Son heceyi atar', uygula: d => (d.length < 2 ? O.hata(tek) : d.slice(0, -1)) },
+    basEkle: { kim: ['Ada', 'Efe'], rozet: h => `${h}-…`, resim: h => kutu('yeni', h) + kutu('bos'), kural: h => `Başa “${h}” hecesini koyar`, uygula: (d, h) => (d.length > 4 ? O.hata(uzun) : [h, ...d]) },
+    sonEkle: { kim: ['Defne', 'Arda'], rozet: h => `…-${h}`, resim: h => kutu('bos') + kutu('yeni', h), kural: h => `Sona “${h}” hecesini koyar`, uygula: (d, h) => (d.length > 4 ? O.hata(uzun) : [...d, h]) },
+    basDegis: { kim: ['Mert', 'Ece'], rozet: h => `▢→${h}`, resim: h => kutu('degis', h) + kutu('bos'), kural: h => `İlk heceyi “${h}” yapar`, uygula: (d, h) => [h, ...d.slice(1)] },
+    sonDegis: { kim: ['Elif', 'Can'], rozet: h => `▢→${h}`, resim: h => kutu('bos') + kutu('degis', h), kural: h => `Son heceyi “${h}” yapar`, uygula: (d, h) => [...d.slice(0, -1), h] },
+    basAt: { kim: ['Umut'], rozet: () => '✂️▢-…', resim: () => kutu('sil') + kutu('bos'), kural: () => 'İlk heceyi atar', uygula: d => (d.length < 2 ? O.hata(tek) : d.slice(1)) },
+    sonAt: { kim: ['Lale'], rozet: () => '…-▢✂️', resim: () => kutu('bos') + kutu('sil'), kural: () => 'Son heceyi atar', uygula: d => (d.length < 2 ? O.hata(tek) : d.slice(0, -1)) },
     dondur: { kim: ['Toprak'], rozet: () => '▢↷', kural: () => 'İlk heceyi sona taşır', uygula: d => (d.length < 2 ? O.hata('Tek hece var, taşıyamam!') : [...d.slice(1), d[0]]) },
   };
 
@@ -40,12 +43,13 @@
         kazanim: 'T.O.2.1 Okuma sürecini yönetebilme: sözcükleri doğru ve akıcı okuma' },
     ],
     tipler,
-    basla: (birim, R) => R.sec(uygun.filter(k => cokluk(k) <= birim.enCok)).heceler,
+    basla: (birim, R, siki) => R.sec(birim.sinif === 1 ? kisa.filter(k => !siki || k.resim) : uygun.filter(k => cokluk(k) <= birim.enCok)).heceler,
     havuz(birim, d, R, siki) {
+      if (birim.sinif === 1) return komsular(d).filter(([t]) => t !== 'dondur');
       return siki || !R.sans(0.25) ? komsular(d) : [...komsular(d), ...Array.from({ length: 6 }, () => R.sec(hepsiListe))];
     },
     ara: (d, birim, siki) => d.length <= birim.enCok + 1 && (!siki || (d.length <= birim.enCok && O.kelimeMi(yaz(d)))),
-    hedefUygun: (d, birim) => d.length > 1 && d.length <= birim.enCok && O.kelimeMi(yaz(d)),
+    hedefUygun: (d, birim, siki) => d.length > 1 && d.length <= birim.enCok && O.kelimeMi(yaz(d)) && (birim.sinif > 1 || yaz(d).length <= 6 && (!siki || resimli(d))),
     yasak: d => O.uygunsuz(yaz(d)),
     benzer: (d, birim, R) => R.sec(uygun.filter(k => cokluk(k) === d.length)).heceler,
     anahtar: yaz, oku: yaz,
