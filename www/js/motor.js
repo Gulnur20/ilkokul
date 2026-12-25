@@ -1,6 +1,6 @@
 // Fısıltı motoru: bütün oyunların ortak kuralları.
 // Bir "durum" (sayı, kelime, saat, şekil...) kulaktan kulağa geçer; duyan herkes onu kendi kuralıyla değiştirir.
-// Oyuncu kişileri doğru sıraya dizip sondaki öğretmenin hedefi duymasını sağlar.
+// Oyuncu arkadaşlarına birer birer dokunur, durum o anda değişir. Hedefe varınca bölüm biter.
 //
 // Tarayıcıda <script> ile, Node'da require ile çalışır. Her oyun kendini O.oyunEkle ile tanıtır:
 //   id, ad, ders, simge, ozet      menüde görünenler
@@ -10,8 +10,8 @@
 //   havuz(birim, durum, R, siki)   o duruma uyabilecek kişiler: [[tip, p], ...]
 //   anahtar(durum)                 iki durumu karşılaştırmaya yarayan yazı
 //   oku(durum)                     sesli okunacak yazı
-//   ciz(durum, { onceki, destek, resimli, kart }) ekrandaki görünüş (HTML); kart: 'bas' ya da 'hedef' kartında
-// İsteğe bağlı: yol (kendi çözüm yolunu kurar), ara (ara durum uygun mu), hedefUygun, yasak, benzer (çeldirici).
+//   ciz(durum, { onceki, destek, resimli, kart }) ekrandaki görünüş (HTML); kart: 'simdi' ya da 'hedef' kartında
+// İsteğe bağlı: yol (kendi çözüm yolunu kurar), ara (ara durum uygun mu), hedefUygun, yasak, metin (uzun okunuş).
 (function (O) {
   // ---------- Rastgelelik ----------
   // Tohumlu sayı üreteci (mulberry32): aynı tohum her cihazda aynı bölümü verir.
@@ -56,69 +56,66 @@
   };
   O.ayni = (oyun, a, b) => !a.hata && !b.hata && oyun.anahtar(a) === oyun.anahtar(b);
 
-  // Bütün dizilişleri dener. Aynı başlangıcı paylaşan dizilişler bir kez hesaplanır.
-  // toplam: diziliş sayısı, cozumler: hedefe ulaşanlar, yasak: yolda uygunsuz bir kelime çıkıyor mu
-  O.coz = function (b) {
-    const { oyun, kisiler, yer, sabit } = b, hedef = oyun.anahtar(b.hedef);
-    const kullanildi = kisiler.map((_, i) => sabit.includes(i)), sira = [], cozumler = [];
-    let yasak = false;
-    (function ilerle(durum) {
-      if (sira.length === yer) { if (oyun.anahtar(durum) === hedef) cozumler.push(sira.slice()); return; }
-      const s = sabit[sira.length];
-      for (const i of s === null ? kisiler.keys() : [s]) {
-        if (s === null && kullanildi[i]) continue;
-        const yeni = uygula(oyun, durum, kisiler[i]);
-        if (yeni.hata) continue;
+  // Bütün sıraları dener. toplam: sıra sayısı, cozum: hedefe ulaşan sıra sayısı, yasak: yolda uygunsuz bir kelime çıkıyor mu
+  function dene(oyun, bas, kisiler, yer, hedef) {
+    let cozum = 0, yasak = false, toplam = 1;
+    for (let i = 0; i < yer; i++) toplam *= kisiler.length - i;
+    (function ilerle(durum, kalan, adim) {
+      if (adim === yer) { if (O.ayni(oyun, durum, hedef)) cozum++; return; }
+      kalan.forEach((k, i) => {
+        const yeni = uygula(oyun, durum, k);
+        if (yeni.hata) return;
         if (oyun.yasak?.(yeni)) yasak = true;
-        const eski = kullanildi[i];
-        kullanildi[i] = true; sira.push(i);
-        ilerle(yeni);
-        kullanildi[i] = eski; sira.pop();
-      }
-    })(b.bas);
-    const bos = sabit.filter(x => x === null).length, aday = kisiler.length - (yer - bos);
-    let toplam = 1;
-    for (let i = 0; i < bos; i++) toplam *= aday - i;
-    return { toplam, cozumler, yasak };
+        ilerle(yeni, kalan.filter((_, j) => j !== i), adim + 1);
+      });
+    })(bas, kisiler, 0);
+    return { toplam, cozum, yasak };
+  }
+
+  // Bu durumdan hedefe en kısa yol: dokunulacak kişilerin numaraları; en çok `hak` adımda varılamıyorsa null.
+  O.yolBul = function (b, durum, kullanilan, hak) {
+    for (let boy = 1; boy <= hak; boy++) {
+      const yol = (function ara(x, kullanildi, kalan) {
+        if (!kalan) return O.ayni(b.oyun, x, b.hedef) ? [] : null;
+        for (const [i, k] of b.kisiler.entries()) {
+          if (kullanildi.includes(i)) continue;
+          const yeni = uygula(b.oyun, x, k);
+          if (yeni.hata || O.ayni(b.oyun, yeni, x)) continue;
+          const devam = ara(yeni, [...kullanildi, i], kalan - 1);
+          if (devam) return [i, ...devam];
+        }
+        return null;
+      })(durum, kullanilan, boy);
+      if (yol) return yol;
+    }
+    return null;
   };
 
-  // ---------- Bölüm türleri ----------
-  O.TURLER = {
-    sira: { ad: 'Sıraya diz', anlat: 'Herkes konuşacak. Doğru sırayı bul.' },
-    fazla: { ad: 'Fazla kişi', anlat: 'Yerden çok kişi var. Gerekmeyeni dışarıda bırak.' },
-    kayip: { ad: 'Boş yerler', anlat: 'Bazı yerler dolu. Boş yerlere kim gelmeli?' },
-    ters: { ad: 'Geriye doğru', anlat: 'Sonucu biliyoruz. İlk söylenen neydi?' },
-  };
-  // Bir birimdeki sekiz bölüm kolaydan zora gider. destek: laf, dizdikçe adım adım görünür.
-  // 1. sınıf henüz okumuyor: tek seçimle başlar, en çok üç kişi dizilir, laf hep adım adım görünür.
-  const PLAN_ILK = [
-    { tur: 'fazla', yer: 1, fazla: 1 }, { tur: 'fazla', yer: 1, fazla: 2 }, { tur: 'sira', yer: 2 }, { tur: 'sira', yer: 2 },
-    { tur: 'fazla', yer: 2, fazla: 1 }, { tur: 'kayip', yer: 3, bos: 2 }, { tur: 'fazla', yer: 2, fazla: 1 }, { tur: 'sira', yer: 3 },
+  // ---------- Bölüm planı ----------
+  // Bir birimdeki sekiz bölüm [kaç arkadaş gerekir, kaç arkadaş fazla] diye yazılır. Hepsi tek dokunuşla başlar, en çok üç dokunuşa çıkar.
+  O.planla = l => l.map(([yer, fazla], i) => ({ yer, fazla, destek: i < 3 }));
+  const PLANLAR = [
+    O.planla([[1, 1], [1, 1], [1, 2], [2, 0], [2, 0], [2, 1], [2, 1], [3, 0]]),
+    O.planla([[1, 1], [1, 2], [2, 0], [2, 1], [2, 1], [2, 2], [3, 0], [3, 1]]),
+    O.planla([[1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 1], [3, 2]]),
   ];
-  const PLAN_KOLAY = [
-    { tur: 'sira', yer: 2, destek: 1 }, { tur: 'fazla', yer: 2, fazla: 1, destek: 1 }, { tur: 'sira', yer: 3, destek: 1 },
-    { tur: 'ters', yer: 2 }, { tur: 'fazla', yer: 3, fazla: 1, destek: 1 }, { tur: 'kayip', yer: 4, bos: 2 },
-    { tur: 'ters', yer: 3 }, { tur: 'sira', yer: 4 },
-  ];
-  const PLAN_ZOR = [
-    { tur: 'sira', yer: 3, destek: 1 }, { tur: 'fazla', yer: 3, fazla: 1, destek: 1 }, { tur: 'ters', yer: 3 },
-    { tur: 'sira', yer: 4 }, { tur: 'kayip', yer: 4, bos: 2, fazla: 1 }, { tur: 'fazla', yer: 3, fazla: 2 },
-    { tur: 'ters', yer: 4 }, { tur: 'fazla', yer: 4, fazla: 1 },
-  ];
-  O.plan = birim => birim.plan || (birim.sinif === 1 ? PLAN_ILK : birim.sinif === 2 ? PLAN_KOLAY : PLAN_ZOR);
+  O.plan = birim => birim.plan || PLANLAR[Math.min(birim.sinif, 3) - 1];
 
   // ---------- Bölüm üretimi ----------
   const ayniKisi = (a, b) => a.tip === b.tip && String(a.p) === String(b.p);
   const sigar = (oyun, liste, k) => !liste.some(x => ayniKisi(x, k)) && liste.filter(x => x.tip === k.tip).length < oyun.tipler[k.tip].kim.length;
 
+  // “50’den küçükse…” gibi koşullu kurallar zor gelir: 3. sınıftan önce ve bir konunun ilk üç bölümünde yoktur.
+  const havuz = (oyun, birim, ayar, durum, R, siki) => oyun.havuz(birim, durum, R, siki).filter(([tip]) => !oyun.tipler[tip].kosul || (birim.sinif > 2 && !ayar.destek));
+
   // Başlangıçtan rastgele yürür: her adım durumu gerçekten değiştirir, hiçbir duruma ikinci kez uğramaz.
-  function yuru(oyun, birim, yer, R, siki) {
+  function yuru(oyun, birim, ayar, R, siki) {
     const bas = oyun.basla(birim, R, siki);
     let durum = bas;
     const kisiler = [], gorulen = new Set([oyun.anahtar(bas)]);
-    while (kisiler.length < yer) {
+    while (kisiler.length < ayar.yer) {
       let bulundu = false;
-      for (const [tip, p] of R.karistir(oyun.havuz(birim, durum, R, siki))) {
+      for (const [tip, p] of R.karistir(havuz(oyun, birim, ayar, durum, R, siki))) {
         const k = { tip, p };
         if (!sigar(oyun, kisiler, k)) continue;
         const yeni = uygula(oyun, durum, k);
@@ -133,13 +130,12 @@
 
   // Tek bir bölüm kurar. gorulen: aynı birimde tekrar olmasın diye önceki bölümlerin imzaları.
   O.kur = function (oyun, birim, ayar, tohum, gorulen = new Set()) {
-    const { tur, yer, fazla = 0, bos = 0 } = ayar, resimli = birim.sinif === 1, destek = resimli || !!ayar.destek;
-    const R = O.rastgele(tohum), DENEME = 900;
-    const sinir = tur === 'ters' ? 1 : tur === 'kayip' || yer === 1 || yer === 2 && !fazla ? 0.5 : 0.34;
+    const { yer, fazla } = ayar, resimli = birim.sinif === 1, R = O.rastgele(tohum), DENEME = 900;
+    const sinir = yer === 1 || yer === 2 && !fazla ? 0.5 : 0.34;
     let yedek = null, yedekOran = 1;
     for (let d = 0; d < DENEME; d++) {
       const siki = d < DENEME * 0.6;
-      const yol = oyun.yol ? oyun.yol(birim, yer, R, siki) : yuru(oyun, birim, yer, R, siki);
+      const yol = oyun.yol ? oyun.yol(birim, yer, R, siki) : yuru(oyun, birim, ayar, R, siki);
       if (!yol) continue;
       const adimlar = O.fisilda(oyun, yol.bas, yol.kisiler), hedef = adimlar.at(-1);
       if (hedef.hata || O.ayni(oyun, yol.bas, hedef) || oyun.hedefUygun?.(hedef, birim, siki, yol.bas) === false) continue;
@@ -148,7 +144,7 @@
 
       const kisiler = yol.kisiler.slice();
       for (const durum of R.karistir(adimlar)) {
-        for (const [tip, p] of R.karistir(oyun.havuz(birim, durum, R, false))) {
+        for (const [tip, p] of R.karistir(havuz(oyun, birim, ayar, durum, R, false))) {
           if (kisiler.length === yer + fazla) break;
           if (sigar(oyun, kisiler, { tip, p })) kisiler.push({ tip, p });
         }
@@ -156,44 +152,21 @@
       if (kisiler.length < yer + fazla) continue;
 
       // Kişiler listede çözüm sırasıyla durmasın.
-      const dizi = tur === 'ters' ? kisiler.map((_, i) => i) : R.karistir(kisiler.map((_, i) => i));
-      const cozum = yol.kisiler.map((_, i) => dizi.indexOf(i));
-      const kapali = tur === 'kayip' ? R.karistir(cozum.map((_, s) => s)).slice(0, yer - bos) : tur === 'ters' ? cozum.map((_, s) => s) : [];
-      const sayac = {};
+      const dizi = R.karistir(kisiler.map((_, i) => i)), sayac = {};
       const b = {
-        oyun, birim, tur, yer, destek, resimli, bas: yol.bas, hedef, cozum, imza,
+        oyun, birim, yer, resimli, destek: resimli || !!ayar.destek, bas: yol.bas, hedef, imza, cozum: yol.kisiler.map((_, i) => dizi.indexOf(i)),
         kisiler: dizi.map(i => kisiler[i]).map(k => { const n = sayac[k.tip] = (sayac[k.tip] ?? -1) + 1; return { ...k, kim: oyun.tipler[k.tip].kim[n] }; }),
-        sabit: cozum.map((i, s) => (kapali.includes(s) ? i : null)),
       };
-      const z = O.coz(b);
+      const z = dene(oyun, b.bas, b.kisiler, yer, hedef);
       if (z.yasak || oyun.yasak?.(b.bas)) continue;
-      if (tur === 'ters') {
-        b.secenekler = cildir(b, R);
-        if (b.secenekler) return b;
-        continue;
-      }
-      // Listedeki sıra zaten doğruysa düşünmeden çözülür.
-      if (tur === 'sira' && z.cozumler.some(c => c.every((x, i) => x === i))) continue;
-      const oran = z.cozumler.length / z.toplam;
+      // Sırayla dokununca kendiliğinden çözülmesin; daha kısa bir yol da olmasın.
+      if (!fazla && b.cozum.every((x, i) => x === i)) continue;
+      const kisa = O.yolBul(b, b.bas, [], yer).length < yer, oran = z.cozum / z.toplam + (kisa ? 0.4 : 0);
       if (oran <= sinir) return b;
       if (oran < yedekOran) [yedek, yedekOran] = [b, oran];
     }
     return yedek;
   };
-
-  // Geriye doğru bölümünde dört seçenek: yalnızca biri hedefe ulaşır.
-  function cildir(b, R) {
-    const { oyun, birim } = b, liste = [b.bas], var_ = new Set([oyun.anahtar(b.bas)]);
-    for (let d = 0; d < 80 && liste.length < 4; d++) {
-      const x = oyun.benzer ? oyun.benzer(b.bas, birim, R) : oyun.basla(birim, R, false);
-      if (!x || x.hata || var_.has(oyun.anahtar(x)) || oyun.yasak?.(x)) continue;
-      const adimlar = O.fisilda(oyun, x, b.cozum.map(i => b.kisiler[i]));
-      if (O.ayni(oyun, adimlar.at(-1), b.hedef) || adimlar.some(a => !a.hata && oyun.yasak?.(a))) continue;
-      var_.add(oyun.anahtar(x));
-      liste.push(x);
-    }
-    return liste.length === 4 ? R.karistir(liste) : null;
-  }
 
   // ---------- Oyunlar ve bölümler ----------
   O.oyunlar = [];
@@ -225,7 +198,7 @@
   O.alistirma = function (oyun, birim, tohum) {
     const R = O.rastgele(tohum);
     for (let i = 0; i < 6; i++) {
-      const b = O.kur(oyun, birim, { ...R.sec(O.plan(birim)), destek: 0 }, `${tohum} ${i}`);
+      const b = O.kur(oyun, birim, { ...R.sec(O.plan(birim)), destek: false }, `${tohum} ${i}`);
       if (b) return Object.assign(b, { alistirma: true });
     }
     return O.bolumler(oyun, birim)[0];
@@ -240,7 +213,7 @@
     const R = O.rastgele(`gun ${gun} ${sinif}`), birimler = O.sinifBirimleri(sinif), okumasiz = birimler.filter(x => x.birim.okumasiz);
     // 1. sınıfta herkes oynayabilsin diye yalnızca okuma gerektirmeyen konulardan gelir.
     const { oyun, birim } = R.sec(okumasiz.length ? okumasiz : birimler);
-    const ayar = { ...R.sec(O.plan(birim).slice(2)), destek: 0 };
+    const ayar = { ...R.sec(O.plan(birim).slice(2)), destek: false };
     const b = O.kur(oyun, birim, ayar, `gun ${gun} ${sinif}`) || O.alistirma(oyun, birim, `gun ${gun} ${sinif}`);
     return Object.assign(b, { id: `gun-${gun}-${sinif}`, gun, alistirma: false });
   };
@@ -260,14 +233,6 @@
     return !cozulmemis.includes(i) || cozulmemis.indexOf(i) < O.ACIK_BOLUM;
   };
   O.yildizHesapla = (yanlis, ipucu) => Math.max(1, 3 - yanlis - ipucu);
-
-  // Eldeki dizilişe en yakın çözüme göre ilk yanlış yeri söyler: { yer, kisi }. Daha önce ipucuyla yerleşenler (kilit) yerinde kalır.
-  O.ipucu = function (b, sira, kilit = []) {
-    const uyum = c => c.filter((x, i) => x === sira[i]).length;
-    const c = O.coz(b).cozumler.filter(x => kilit.every(i => x[i] === sira[i])).sort((x, y) => uyum(y) - uyum(x))[0];
-    const yer = c.findIndex((x, i) => x !== sira[i]);
-    return yer < 0 ? null : { yer, kisi: c[yer] };
-  };
 
   // ---------- Ortak yardımcılar ----------
   O.esc = s => String(s).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);

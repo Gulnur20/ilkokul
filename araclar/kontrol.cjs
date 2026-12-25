@@ -10,7 +10,7 @@ dosyalar.forEach(d => require(join(www, d)));
 const O = globalThis.Okul, secilen = process.argv.slice(2).filter(x => !x.startsWith('-')), goster = process.argv.includes('--goster');
 const oyunlar = secilen.length ? secilen.map(id => O.oyun(id) ?? (() => { throw new Error(`Oyun yok: ${id}`); })()) : O.oyunlar;
 const hatalar = [];
-let sayi = 0;
+let sayi = 0, kisayol = 0;
 
 function denetle(b, ad) {
   const { oyun } = b, bekle = (kosul, mesaj) => { if (!kosul) hatalar.push(`${ad}: ${mesaj}`); };
@@ -21,32 +21,32 @@ function denetle(b, ad) {
   adimlar.slice(1).forEach((a, i) => bekle(!O.ayni(oyun, a, adimlar[i]), `${i + 1}. kişi bir şey değiştirmiyor`));
   bekle(new Set(b.kisiler.map(k => `${k.kim}`)).size === b.kisiler.length, 'aynı ad iki kişide');
   bekle(b.kisiler.every(k => k.kim), 'adsız kişi');
-  bekle(b.sabit.every((x, s) => x === null || x === b.cozum[s]), 'belli yer çözümle uyuşmuyor');
+  bekle(b.yer <= 3 && b.kisiler.length <= 5, 'kalabalık bölüm');
   if (b.birim.sinif === 1) {
-    // Okuma bilmeyen çocuk için: kısa diziliş, adım adım görünen laf, resimli kural.
-    bekle(b.yer <= 3 && b.tur !== 'ters' && b.destek, '1. sınıf için zor');
+    // Okuma bilmeyen çocuk için kurallar resimli olmalı.
     for (const k of b.kisiler) bekle(oyun.tipler[k.tip].resim && !/undefined|NaN|null/.test(O.resim(oyun, k)), `resimsiz kural: ${k.tip}`);
     for (const a of adimlar) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, resimli: true })), 'resimli çizimde boş değer');
     if (b.gun) bekle(b.birim.okumasiz, 'günün fısıltısı okuma istiyor');
   }
-  const z = O.coz(b);
-  bekle(!z.yasak, 'uygunsuz kelime çıkabiliyor');
-  if (b.tur === 'ters') {
-    const tutan = b.secenekler.filter(x => O.ayni(oyun, O.fisilda(oyun, x, b.cozum.map(i => b.kisiler[i])).at(-1), b.hedef));
-    bekle(b.secenekler.length === 4 && tutan.length === 1, 'seçeneklerin tam biri doğru olmalı');
-  } else {
-    bekle(z.cozumler.length > 0, 'çözüm yok');
-    bekle(z.cozumler.length < z.toplam, 'her diziliş doğru, düşünecek bir şey yok');
-    // İpucu, boş sıradan başlayıp her seferinde bir kişi yerleştirerek mutlaka çözüme götürmeli.
-    const sira = b.sabit.slice();
-    for (let i = 0, ip; i < b.yer && (ip = O.ipucu(b, sira)); i++) sira[ip.yer] = ip.kisi;
-    bekle(O.ayni(oyun, O.fisilda(oyun, b.bas, sira.map(i => b.kisiler[i])).at(-1), b.hedef), 'ipuçları çözüme götürmüyor');
+  // İpucu her adımda bir sonraki doğru arkadaşı göstererek hedefe götürmeli.
+  const dokunulan = [];
+  let durum = b.bas;
+  while (dokunulan.length < b.yer && !O.ayni(oyun, durum, b.hedef)) {
+    const yol = O.yolBul(b, durum, dokunulan, b.yer - dokunulan.length);
+    if (!yol) break;
+    dokunulan.push(yol[0]); durum = O.fisilda(oyun, durum, [b.kisiler[yol[0]]])[1];
   }
-  for (const a of [...adimlar, ...(b.secenekler || [])]) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, destek: true }) + ['bas', 'hedef'].map(kart => oyun.ciz(a, { kart })).join('') + oyun.oku(a)), 'çizimde boş değer');
+  bekle(O.ayni(oyun, durum, b.hedef), 'ipuçları hedefe götürmüyor');
+  if (dokunulan.length < b.yer) kisayol++;
+  // Hangi sırayla dokunursa dokunsun uygunsuz bir kelime çıkmasın.
+  (function gez(x, kullanildi) {
+    if (oyun.yasak?.(x)) hatalar.push(`${ad}: uygunsuz kelime çıkabiliyor`);
+    if (kullanildi.length < b.yer) b.kisiler.forEach((k, i) => { if (kullanildi.includes(i)) return; const y = O.fisilda(oyun, x, [k])[1]; if (!y.hata) gez(y, [...kullanildi, i]); });
+  })(b.bas, []);
+  for (const a of adimlar) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, destek: true }) + ['simdi', 'hedef'].map(kart => oyun.ciz(a, { kart })).join('') + oyun.oku(a)), 'çizimde boş değer');
   for (const k of b.kisiler) bekle(!/undefined|NaN|null/.test(O.kural(oyun, k) + O.rozet(oyun, k)), 'kuralda boş değer');
   if (goster) {
-    const oran = b.tur === 'ters' ? '' : ` (${z.cozumler.length}/${z.toplam})`;
-    console.log(`  ${ad} ${b.tur}${oran}  ${oyun.oku(b.bas)}${b.cozum.map((i, s) => ` →[${O.kural(oyun, b.kisiler[i])}] ${oyun.oku(adimlar[s + 1])}`).join('')}${b.kisiler.length > b.yer ? `  | fazla: ${b.kisiler.filter((_, i) => !b.cozum.includes(i)).map(k => O.kural(oyun, k)).join('; ')}` : ''}`);
+    console.log(`  ${ad} [${b.yer}/${b.kisiler.length}]  ${oyun.oku(b.bas)}${b.cozum.map((i, s) => ` →[${O.kural(oyun, b.kisiler[i])}] ${oyun.oku(adimlar[s + 1])}`).join('')}${b.kisiler.length > b.yer ? `  | fazla: ${b.kisiler.filter((_, i) => !b.cozum.includes(i)).map(k => O.kural(oyun, k)).join('; ')}` : ''}`);
   }
 }
 
@@ -70,5 +70,5 @@ if (!secilen.length) {
   for (const f of new Set([...istenen, ...liste])) if (f !== './' && !existsSync(join(www, f))) hatalar.push(`dosya yok: ${f}`);
   for (const f of istenen) if (!liste.includes(f)) hatalar.push(`sw.js listesinde yok: ${f}`);
 }
-console.log(`${sayi} bulmaca denetlendi, ${hatalar.length} hata.`);
+console.log(`${sayi} bulmaca denetlendi, ${kisayol} tanesinin daha kısa yolu var, ${hatalar.length} hata.`);
 if (hatalar.length) { console.error(hatalar.slice(0, 40).join('\n')); process.exit(1); }
