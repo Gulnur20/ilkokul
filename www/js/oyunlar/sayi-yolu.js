@@ -23,11 +23,9 @@
     id: 'sayi', ad: 'Sayı Yolu', ders: 'matematik', simge: '🐾',
     ozet: 'Topla, çıkar, hedef sayıya ulaş.',
     birimler: [
-      // Yalnızca toplama ve çıkarmada sıra sonucu değiştirmez; bu yüzden bütün bölümler "kim gelsin?" sorusudur.
       { id: 's0', sinif: 1, ad: '10’a kadar toplama ve çıkarma', en: [1, 6], sinir: 10, okumasiz: true, hikaye: 'Sincap fındık topluyor. Kaç tane oldu? Say bakalım!',
         kazanim: 'MAT.1.2.1 ve MAT.1.2.2: günlük yaşamdaki toplama ve çıkarma işlemleri (nesnelerle, 10’a kadar)',
-        kisiler: [...coklu('ekle', [1, 2, 3, 4], 10), ...coklu('cikar', [1, 2, 3], 10)],
-        plan: O.planla([[1, 1], [1, 1], [1, 2], [1, 2], [2, 1], [2, 1], [2, 1], [2, 2]]) },
+        kisiler: [...coklu('ekle', [1, 2, 3, 4], 10), ...coklu('cikar', [1, 2, 3], 10)] },
       { id: 's1', sinif: 1, ad: '20’ye kadar toplama ve çıkarma', en: [2, 12], sinir: 20, okumasiz: true, hikaye: 'Sincaplar fındık topluyor. Kimi ekliyor, kimi yiyor!',
         kazanim: 'MAT.1.2 İşlemlerden Cebirsel Düşünmeye: 20’ye kadar sayılarla toplama ve çıkarma',
         kisiler: [...coklu('ekle', [1, 2, 3, 4, 5], 20), ...coklu('cikar', [1, 2, 3, 4, 5], 20), ['ikiz', [0, 20]], ['ikiz', [0, 20]], ['ikiz', [0, 20]]] },

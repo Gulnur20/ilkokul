@@ -72,7 +72,7 @@
         kazanim: 'T.Y.2.3 Yazma kurallarını uygulayabilme: büyük harf, noktalama, kesme işareti' },
       { id: 's3', sinif: 3, ad: 'Virgül ve ünlem', hikaye: 'Mektupta elma armut üzüm yan yana yazılmış. Hangisi nerede bitiyor?',
         kazanim: 'T.Y.3.3 Yazma kurallarını uygulayabilme: virgül, ünlem, soru ve kesme işareti' },
-      { id: 's4', sinif: 4, ad: 'İki nokta ve tırnak işareti', plan: O.planla([[1, 2], [2, 1], [2, 1], [2, 2], [3, 0], [3, 1], [3, 1], [3, 2]]), hikaye: 'Mektupta biri konuşuyor ama kim ne demiş belli değil. İşaretler yardım etsin!',
+      { id: 's4', sinif: 4, ad: 'İki nokta ve tırnak işareti', hikaye: 'Mektupta biri konuşuyor ama kim ne demiş belli değil. İşaretler yardım etsin!',
         kazanim: 'T.Y.4.3 Yazma kurallarını uygulayabilme: iki nokta, tırnak işareti, virgül, kesme işareti' },
     ],
     tipler,

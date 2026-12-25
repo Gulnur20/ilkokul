@@ -32,14 +32,12 @@
     ters: kisi('Kaan', 'olumlu ⇄ olumsuz', 'Olumluyu olumsuz, olumsuzu olumlu yapar', d => ({ olumsuz: !d.olumsuz })),
     soru: kisi('Lale', '… mi?', 'Cümleyi soruya çevirir', () => ({ soru: true })),
     cevap: kisi('Mert', '? → .', 'Soruyu düz cümleye çevirir', () => ({ soru: false })),
-    // Koşullular sıranın önemini artırır: kimden sonra konuştukları her şeyi değiştirir.
-    soruysa: kisi('Selin', 'soruysa → olumsuz', 'Soru duyarsa olumsuz yapar', d => (d.soru ? { olumsuz: true } : {}), true),
-    yarinsa: kisi('Can', 'yarınsa → soru', 'Yarını duyarsa soruya çevirir', d => (d.yarin ? { soru: true } : {}), true),
-    olumsuzsa: kisi('Umut', 'olumsuzsa → dün', 'Olumsuz duyarsa düne taşır', d => (d.olumsuz ? { yarin: false } : {}), true),
-    cogulsa: kisi('İpek', 'çoğulsa → ters', 'Çoğul duyarsa olumluyu olumsuz, olumsuzu olumlu yapar', d => (d.cogul ? { olumsuz: !d.olumsuz } : {}), true),
+    // Koşullular ancak cümle uygunsa iş yapar.
+    soruysa: kisi('Selin', 'soruysa → olumsuz', 'Cümle soruysa olumsuz yapar', d => (d.soru ? { olumsuz: true } : {}), true),
+    yarinsa: kisi('Can', 'yarınsa → soru', 'Cümlede yarın varsa soruya çevirir', d => (d.yarin ? { soru: true } : {}), true),
+    olumsuzsa: kisi('Umut', 'olumsuzsa → dün', 'Cümle olumsuzsa düne taşır', d => (d.olumsuz ? { yarin: false } : {}), true),
+    cogulsa: kisi('İpek', 'çoğulsa → ters', 'Çoğulsa olumluyu olumsuz, olumsuzu olumlu yapar', d => (d.cogul ? { olumsuz: !d.olumsuz } : {}), true),
   };
-  // Koşulsuz ustalarda sıra sonucu değiştirmez; ilk bölümler bu yüzden "hangi arkadaş?" sorusudur.
-  const plan = O.planla([[1, 1], [1, 2], [2, 1], [2, 1], [2, 2], [3, 0], [3, 1], [3, 1]]);
   const temel = ['cogul', 'yarin', 'dun', 'ters', 'soru', 'cevap'];
 
   O.oyunEkle({
@@ -47,12 +45,11 @@
     ozet: 'Cümleyi soruya, olumsuza, yarına çevir.',
     birimler: [
       { id: 's2', sinif: 2, ad: 'Olumlu, olumsuz, soru', hikaye: 'Atölyede cümleler tamir ediliyor. Her usta tek bir şeyi değiştiriyor.',
-        kazanim: 'T.Y.2.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler, soru cümlesinin yazımı', tip: ['yarin', 'dun', 'ters', 'soru', 'cevap'],
-        plan: O.planla([[1, 1], [1, 2], [1, 2], [2, 1], [2, 1], [2, 1], [2, 2], [2, 2]]) },
+        kazanim: 'T.Y.2.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler, soru cümlesinin yazımı', tip: ['yarin', 'dun', 'ters', 'soru', 'cevap'] },
       { id: 's3', sinif: 3, ad: 'Tekil, çoğul ve zaman', hikaye: 'Bazı ustalar önce dinliyor, işine gelirse değiştiriyor.',
-        kazanim: 'T.Y.3.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa'], plan },
-      { id: 's4', sinif: 4, ad: 'Koşullu ustalar', hikaye: 'Bugün atölyede titiz ustalar var. Kimin kimden sonra duyduğu çok önemli.',
-        kazanim: 'T.Y.4.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa', 'olumsuzsa', 'cogulsa'], plan },
+        kazanim: 'T.Y.3.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa'] },
+      { id: 's4', sinif: 4, ad: 'Koşullu ustalar', hikaye: 'Bugün atölyede titiz ustalar var. Cümleye bakıp öyle iş yapıyorlar.',
+        kazanim: 'T.Y.4.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa', 'olumsuzsa', 'cogulsa'] },
     ],
     tipler,
     basla: (birim, R) => ({ c: R.arasi(0, CUMLELER.length - 1), cogul: R.sans(0.3), yarin: R.sans(0.5), olumsuz: R.sans(0.4), soru: R.sans(0.3) }),

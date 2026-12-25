@@ -34,16 +34,14 @@
     kosul: { kosul: true, kim: ['Mert', 'Ece', 'Lale'], rozet: () => '', kural: ([a, x, b, y]) => `“${SORU[a]}” cevabı “${x}” ise ${der(b, y)}`, uygula: (d, [a, x, b, y]) => (d[a] === x ? yaz(d, b, y) : d) },
   };
 
-  const plan = O.planla([[1, 1], [1, 2], [2, 1], [2, 1], [2, 2], [3, 1], [3, 1], [3, 2]]);
-
   O.oyunEkle({
     id: 'haber', ad: 'Haber Ajansı', ders: 'turkce', simge: '📰',
     ozet: 'Haberi oku: kim, nerede, ne zaman, ne buldu?',
     birimler: [
-      { id: 's3', sinif: 3, ad: 'Haberi oku, soruları cevapla', hikaye: 'Bir haber ağızdan ağıza dolaşıyor. Öğretmene varınca kim, nerede, ne bulmuş olacak?',
-        kazanim: 'T.O.3.3 Okuduklarını çözümleyebilme: metindeki karakteri, olayı, bilgiyi ve duyguyu bulma', plan },
+      { id: 's3', sinif: 3, ad: 'Haberi oku, soruları cevapla', hikaye: 'Haber değişiyor. Bakalım sonunda kim, nerede, ne bulmuş olacak?',
+        kazanim: 'T.O.3.3 Okuduklarını çözümleyebilme: metindeki karakteri, olayı, bilgiyi ve duyguyu bulma' },
       { id: 's4', sinif: 4, ad: 'İpuçlarından anla', hikaye: 'Bu haberlerde her şey açıkça yazmıyor. Yıldızlar varsa vakit ne?',
-        kazanim: 'T.O.4.2 ve T.O.4.3: okuduğu metindeki bilgilerle ön bilgileri arasında bağlantı kurma, çıkarım yapma', plan },
+        kazanim: 'T.O.4.2 ve T.O.4.3: okuduğu metindeki bilgilerle ön bilgileri arasında bağlantı kurma, çıkarım yapma' },
     ],
     tipler,
     basla: ({ sinif }, R) => ({ m: `${sinif}${R.arasi(0, METIN[sinif].length - 1)}`, ...Object.fromEntries(alanlar.map(a => [a, R.sec(CEVAP[sinif][a])])) }),

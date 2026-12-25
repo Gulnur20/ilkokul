@@ -1,5 +1,5 @@
 // Fısıltı motoru: bütün oyunların ortak kuralları.
-// Bir "durum" (sayı, kelime, saat, şekil...) kulaktan kulağa geçer; duyan herkes onu kendi kuralıyla değiştirir.
+// Bir "durum" (sayı, kelime, saat, şekil...) arkadaştan arkadaşa geçer; dokunulan herkes onu kendi kuralıyla değiştirir.
 // Oyuncu arkadaşlarına birer birer dokunur, durum o anda değişir. Hedefe varınca bölüm biter.
 //
 // Tarayıcıda <script> ile, Node'da require ile çalışır. Her oyun kendini O.oyunEkle ile tanıtır:
@@ -91,15 +91,24 @@
     return null;
   };
 
+  // Şimdi dokunulması gereken arkadaş: duraklar görünüyorsa sıradaki durağa, gizliyse hedefe götüren. Yol yoksa null.
+  O.siradaki = function (b, durum, dokunulan) {
+    if (b.gizli) return O.yolBul(b, durum, dokunulan, b.yer - dokunulan.length)?.[0] ?? null;
+    const i = b.kisiler.findIndex((k, j) => { if (dokunulan.includes(j)) return false; const y = uygula(b.oyun, durum, k); return !y.hata && O.ayni(b.oyun, y, b.duraklar[dokunulan.length]); });
+    return i < 0 ? null : i;
+  };
+
   // ---------- Bölüm planı ----------
-  // Bir birimdeki sekiz bölüm [kaç arkadaş gerekir, kaç arkadaş fazla] diye yazılır. Hepsi tek dokunuşla başlar, en çok üç dokunuşa çıkar.
-  O.planla = l => l.map(([yer, fazla], i) => ({ yer, fazla, destek: i < 3 }));
+  // Bir birimdeki sekiz bölüm [kaç arkadaş gerekir, kaç arkadaş fazla, ara duraklar gizli mi] diye yazılır.
+  // 1. sınıfta hepsi tek dokunuştur. Sonra her dokunuşun kendi hedefi (durağı) olur, çocuk her an tek soru çözer;
+  // yalnızca 3 ve 4. sınıfın son iki bölümünde duraklar gizlidir.
+  const planla = l => l.map(([yer, fazla, gizli], i) => ({ yer, fazla, gizli: !!gizli, destek: i < 3 }));
   const PLANLAR = [
-    O.planla([[1, 1], [1, 1], [1, 2], [2, 0], [2, 0], [2, 1], [2, 1], [3, 0]]),
-    O.planla([[1, 1], [1, 2], [2, 0], [2, 1], [2, 1], [2, 2], [3, 0], [3, 1]]),
-    O.planla([[1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 1], [3, 2]]),
+    planla([[1, 1], [1, 1], [1, 1], [1, 2], [1, 2], [1, 2], [1, 3], [1, 3]]),
+    planla([[1, 1], [1, 2], [1, 2], [2, 1], [2, 1], [2, 2], [3, 1], [3, 1]]),
+    planla([[1, 2], [1, 2], [2, 1], [2, 2], [3, 1], [3, 2], [2, 2, true], [3, 1, true]]),
   ];
-  O.plan = birim => birim.plan || PLANLAR[Math.min(birim.sinif, 3) - 1];
+  O.plan = birim => PLANLAR[Math.min(birim.sinif, 3) - 1];
 
   // ---------- Bölüm üretimi ----------
   const ayniKisi = (a, b) => a.tip === b.tip && String(a.p) === String(b.p);
@@ -130,9 +139,9 @@
 
   // Tek bir bölüm kurar. gorulen: aynı birimde tekrar olmasın diye önceki bölümlerin imzaları.
   O.kur = function (oyun, birim, ayar, tohum, gorulen = new Set()) {
-    const { yer, fazla } = ayar, resimli = birim.sinif === 1, R = O.rastgele(tohum), DENEME = 900;
+    const { yer, fazla, gizli } = ayar, resimli = birim.sinif === 1, R = O.rastgele(tohum), DENEME = 900;
     const sinir = yer === 1 || yer === 2 && !fazla ? 0.5 : 0.34;
-    let yedek = null, yedekOran = 1;
+    let yedek = null, yedekKusur = Infinity;
     for (let d = 0; d < DENEME; d++) {
       const siki = d < DENEME * 0.6;
       const yol = oyun.yol ? oyun.yol(birim, yer, R, siki) : yuru(oyun, birim, ayar, R, siki);
@@ -154,16 +163,25 @@
       // Kişiler listede çözüm sırasıyla durmasın.
       const dizi = R.karistir(kisiler.map((_, i) => i)), sayac = {};
       const b = {
-        oyun, birim, yer, resimli, destek: resimli || !!ayar.destek, bas: yol.bas, hedef, imza, cozum: yol.kisiler.map((_, i) => dizi.indexOf(i)),
+        oyun, birim, yer, gizli, duraklar: adimlar.slice(1), resimli, destek: resimli || !!ayar.destek, bas: yol.bas, hedef, imza, cozum: yol.kisiler.map((_, i) => dizi.indexOf(i)),
         kisiler: dizi.map(i => kisiler[i]).map(k => { const n = sayac[k.tip] = (sayac[k.tip] ?? -1) + 1; return { ...k, kim: oyun.tipler[k.tip].kim[n] }; }),
       };
       const z = dene(oyun, b.bas, b.kisiler, yer, hedef);
       if (z.yasak || oyun.yasak?.(b.bas)) continue;
-      // Sırayla dokununca kendiliğinden çözülmesin; daha kısa bir yol da olmasın.
-      if (!fazla && b.cozum.every((x, i) => x === i)) continue;
-      const kisa = O.yolBul(b, b.bas, [], yer).length < yer, oran = z.cozum / z.toplam + (kisa ? 0.4 : 0);
-      if (oran <= sinir) return b;
-      if (oran < yedekOran) [yedek, yedekOran] = [b, oran];
+      const kisa = O.yolBul(b, b.bas, [], yer).length < yer;
+      let kusur;
+      if (gizli) {
+        // Rastgele dokunarak çözülmesin.
+        const oran = z.cozum / z.toplam;
+        kusur = (oran > sinir ? oran : 0) + (kisa ? 0.4 : 0);
+      } else {
+        // Her durağa götüren tek bir arkadaş olsun; fazla arkadaşlardan en az biri de gerçekten yanıltsın.
+        const cift = adimlar.slice(1).filter((durak, n) => b.kisiler.filter((k, i) => { const y = uygula(oyun, adimlar[n], k); return !b.cozum.slice(0, n).includes(i) && !y.hata && O.ayni(oyun, y, durak); }).length > 1).length;
+        const yaniltan = b.kisiler.some((k, i) => { const y = uygula(oyun, b.bas, k); return !b.cozum.includes(i) && !y.hata && !O.ayni(oyun, y, b.bas); });
+        kusur = cift * 2 + (kisa ? 1 : 0) + (yaniltan ? 0 : 0.5);
+      }
+      if (!kusur) return b;
+      if (kusur < yedekKusur) [yedek, yedekKusur] = [b, kusur];
     }
     return yedek;
   };
@@ -204,7 +222,7 @@
     return O.bolumler(oyun, birim)[0];
   };
 
-  // ---------- Günün fısıltısı ----------
+  // ---------- Günün sorusu ----------
   const ikiHane = n => String(n).padStart(2, '0');
   O.gunKodu = t => `${t.getFullYear()}-${ikiHane(t.getMonth() + 1)}-${ikiHane(t.getDate())}`;
   O.sinifBirimleri = sinif => O.oyunlar.flatMap(oyun => oyun.birimler.filter(b => b.sinif === sinif).map(birim => ({ oyun, birim })));

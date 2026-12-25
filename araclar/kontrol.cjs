@@ -26,18 +26,24 @@ function denetle(b, ad) {
     // Okuma bilmeyen çocuk için kurallar resimli olmalı.
     for (const k of b.kisiler) bekle(oyun.tipler[k.tip].resim && !/undefined|NaN|null/.test(O.resim(oyun, k)), `resimsiz kural: ${k.tip}`);
     for (const a of adimlar) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, resimli: true })), 'resimli çizimde boş değer');
-    if (b.gun) bekle(b.birim.okumasiz, 'günün fısıltısı okuma istiyor');
+    if (b.gun) bekle(b.birim.okumasiz, 'günün sorusu okuma istiyor');
   }
   // İpucu her adımda bir sonraki doğru arkadaşı göstererek hedefe götürmeli.
   const dokunulan = [];
   let durum = b.bas;
   while (dokunulan.length < b.yer && !O.ayni(oyun, durum, b.hedef)) {
-    const yol = O.yolBul(b, durum, dokunulan, b.yer - dokunulan.length);
-    if (!yol) break;
-    dokunulan.push(yol[0]); durum = O.fisilda(oyun, durum, [b.kisiler[yol[0]]])[1];
+    const i = O.siradaki(b, durum, dokunulan);
+    if (i === null) break;
+    dokunulan.push(i); durum = O.fisilda(oyun, durum, [b.kisiler[i]])[1];
   }
   bekle(O.ayni(oyun, durum, b.hedef), 'ipuçları hedefe götürmüyor');
-  if (dokunulan.length < b.yer) kisayol++;
+  if (O.yolBul(b, b.bas, [], b.yer).length < b.yer) kisayol++;
+  bekle(b.birim.sinif > 1 || b.yer === 1, '1. sınıfta birden çok dokunuş');
+  // Duraklar görünürken her durağa tek bir arkadaş götürmeli.
+  if (!b.gizli) b.duraklar.forEach((durak, n) => {
+    const uyan = b.kisiler.filter((k, i) => !b.cozum.slice(0, n).includes(i) && O.ayni(oyun, O.fisilda(oyun, adimlar[n], [k])[1], durak));
+    bekle(uyan.length === 1, `${n + 1}. durağa ${uyan.length} arkadaş götürüyor`);
+  });
   // Hangi sırayla dokunursa dokunsun uygunsuz bir kelime çıkmasın.
   (function gez(x, kullanildi) {
     if (oyun.yasak?.(x)) hatalar.push(`${ad}: uygunsuz kelime çıkabiliyor`);
@@ -46,7 +52,7 @@ function denetle(b, ad) {
   for (const a of adimlar) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, destek: true }) + ['simdi', 'hedef'].map(kart => oyun.ciz(a, { kart })).join('') + oyun.oku(a)), 'çizimde boş değer');
   for (const k of b.kisiler) bekle(!/undefined|NaN|null/.test(O.kural(oyun, k) + O.rozet(oyun, k)), 'kuralda boş değer');
   if (goster) {
-    console.log(`  ${ad} [${b.yer}/${b.kisiler.length}]  ${oyun.oku(b.bas)}${b.cozum.map((i, s) => ` →[${O.kural(oyun, b.kisiler[i])}] ${oyun.oku(adimlar[s + 1])}`).join('')}${b.kisiler.length > b.yer ? `  | fazla: ${b.kisiler.filter((_, i) => !b.cozum.includes(i)).map(k => O.kural(oyun, k)).join('; ')}` : ''}`);
+    console.log(`  ${ad} [${b.yer}/${b.kisiler.length}${b.gizli ? ' gizli' : ''}]  ${oyun.oku(b.bas)}${b.cozum.map((i, s) => ` →[${O.kural(oyun, b.kisiler[i])}] ${oyun.oku(adimlar[s + 1])}`).join('')}${b.kisiler.length > b.yer ? `  | fazla: ${b.kisiler.filter((_, i) => !b.cozum.includes(i)).map(k => O.kural(oyun, k)).join('; ')}` : ''}`);
   }
 }
 
@@ -69,6 +75,13 @@ if (!secilen.length) {
   const istenen = [...sayfa.matchAll(/(?:src|href)="([^":]+)"/g)].map(m => m[1]);
   for (const f of new Set([...istenen, ...liste])) if (f !== './' && !existsSync(join(www, f))) hatalar.push(`dosya yok: ${f}`);
   for (const f of istenen) if (!liste.includes(f)) hatalar.push(`sw.js listesinde yok: ${f}`);
+}
+// Sayfada geçen her emojinin çizimi olmalı (oklar yazı karakteri olarak kalır).
+if (!secilen.length) {
+  require(join(www, 'js/resimler.js'));
+  for (const d of [...dosyalar, 'js/arayuz.js']) for (const e of readFileSync(join(www, d), 'utf8').match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu) ?? []) {
+    if (!'↔↩'.includes(e) && !O.CIZIMLER[e]) hatalar.push(`çizimi yok: ${e} (${d}); araclar/resimler.mjs çalıştırılmalı`);
+  }
 }
 console.log(`${sayi} bulmaca denetlendi, ${kisayol} tanesinin daha kısa yolu var, ${hatalar.length} hata.`);
 if (hatalar.length) { console.error(hatalar.slice(0, 40).join('\n')); process.exit(1); }

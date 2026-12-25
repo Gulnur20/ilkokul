@@ -34,7 +34,7 @@
 
   O.oyunEkle({
     id: 'dostlar', ad: 'Kelime Dostları', ders: 'turkce', simge: '🤝',
-    ozet: 'Zıt anlamlı ve eş anlamlı kelimeleri kulaktan kulağa taşı.',
+    ozet: 'Zıt anlamlı ve eş anlamlı kelimeleri bul.',
     birimler: [
       { id: 's2', sinif: 2, ad: 'Zıt anlamlı kelimeler', hikaye: 'Bu sınıfta herkes tersinden konuşuyor. “Uzun” desen “kısa” diyorlar.',
         kazanim: 'T.O.2.2 Okudukları ile ilgili anlam oluşturabilme: zıt anlamlı sözcükleri bulma', tip: ['zitIlk', 'zitOrta', 'zitSon', 'basaAl', 'takas'] },
