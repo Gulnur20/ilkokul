@@ -2,7 +2,7 @@
 
 İlkokul 1-4. sınıflar için kulaktan kulağa oynanan ders oyunları. Ekranda iki şey durur: **Şimdi** ve **Hedef**. Arkadaşına dokununca “Şimdi” onun kuralıyla değişir; hedefe varınca bölüm biter.
 
-Örnek: Şimdi 3, hedef 5. 2 ekleyen Ada’ya dokun, 3 hemen 5 olur.
+Örnek: Şimdi 3, hedef 5. 2 ekleyen Efe’ye dokun, 3 hemen 5 olur.
 
 ## Oyna
 
@@ -30,17 +30,17 @@
 | Matematik | Ölçü Dükkânı | m-cm, cm-mm ve kg-g dönüşümleri | 3, 4 |
 | Matematik | Kesir Pastanesi | Pay, payda, denk kesir | 3, 4 |
 
-Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. İlk bölümler tek dokunuşla çözülür, en zorları üç dokunuş ister.
+Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. 1. sınıfta her bölüm tek dokunuştur. 2, 3 ve 4. sınıfta en çok üç dokunuş gerekir; yol 3 → 5 → 6 gibi duraklara bölünür, çocuk her an yalnızca sıradaki durağı arar. 3 ve 4. sınıfın son iki bölümünde duraklar gizlidir.
 
 ### 1. sınıf: okuma bilmeden
 
 - Kurallar yazıyla değil resimle anlatılır; arkadaşa dokununca kuralı sesli okunur (cihazda Türkçe ses varsa)
-- Resim Treni, Ses Avı, Sayı Yolu, Örüntü Boncukları, Şekil Atölyesi ve Para Kesesi harf bilmeden oynanır; Günün fısıltısı da bunlardan seçilir
+- Resim Treni, Ses Avı, Sayı Yolu, Örüntü Boncukları, Şekil Atölyesi ve Para Kesesi harf bilmeden oynanır; Günün sorusu da bunlardan seçilir
 - Harf, hece ve cümle oyunlarında kısa ve çoğu resimli kelimeler geçer
 
 ### Bütün sınıflar
 
-- Her gün, her sınıfa ayrı bir bulmaca: Günün fısıltısı
+- Her gün, her sınıfa ayrı bir bulmaca: Günün sorusu
 - Her konunun ilk bölümünde bir el, dokunulacak yeri gösterir; iki yanlıştan sonra ve ipucu istenince yine gelir
 - “500’den küçükse…” gibi koşullu kurallar 3. sınıftan önce ve bir konunun ilk üç bölümünde yoktur
 - Yanlışta süre ya da can kaybı yok; çocuk son dokunuşu geri alıp yeniden dener
@@ -66,6 +66,11 @@ node araclar/kontrol.cjs sayi --goster    # bir oyunun bulmacalarını çözüml
 - `www/js/oyunlar/`: her oyun bir dosya. Yeni oyun için kuralları bu biçimde yazıp `index.html` ve `sw.js` listelerine eklemek yeterli
 - `www/js/sozluk.js`: kelime listesi ve uygunsuz söz süzgeci
 - `www/js/arayuz.js`, `www/css/stil.css`: arayüz
+- `www/js/resimler.js`: çizimler. Oyunlara yeni bir emoji eklenince `araclar/resimler.mjs` ile yeniden üretilir
 - `www/` klasörü main dalına her pushta denetlenip GitHub Pages'te yayınlanır (`.github/workflows/sayfa.yml`)
 
-Yazı tipleri: Baloo 2 ve okumayı yeni öğrenenler için tasarlanmış Andika (SIL Open Font License).
+## Çizimler ve yazı tipleri
+
+- Resimler: [OpenMoji](https://openmoji.org), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr). Dosyalar küçültüldü, simit yeniden çizildi
+- Yüzler: Lisa Wischofsky, [Adventurer](https://www.figma.com/community/file/1184595184137881796), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr). DiceBear ile birleştirildi
+- Yazı tipleri: el yazısı Mali ve okumayı yeni öğrenenler için tasarlanmış Andika (SIL Open Font License)
