@@ -22,6 +22,13 @@ function denetle(b, ad) {
   bekle(new Set(b.kisiler.map(k => `${k.kim}`)).size === b.kisiler.length, 'aynı ad iki kişide');
   bekle(b.kisiler.every(k => k.kim), 'adsız kişi');
   bekle(b.sabit.every((x, s) => x === null || x === b.cozum[s]), 'belli yer çözümle uyuşmuyor');
+  if (b.birim.sinif === 1) {
+    // Okuma bilmeyen çocuk için: kısa diziliş, adım adım görünen laf, resimli kural.
+    bekle(b.yer <= 3 && b.tur !== 'ters' && b.destek, '1. sınıf için zor');
+    for (const k of b.kisiler) bekle(oyun.tipler[k.tip].resim && !/undefined|NaN|null/.test(O.resim(oyun, k)), `resimsiz kural: ${k.tip}`);
+    for (const a of adimlar) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, resimli: true })), 'resimli çizimde boş değer');
+    if (b.gun) bekle(b.birim.okumasiz, 'günün fısıltısı okuma istiyor');
+  }
   const z = O.coz(b);
   bekle(!z.yasak, 'uygunsuz kelime çıkabiliyor');
   if (b.tur === 'ters') {
