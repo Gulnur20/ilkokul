@@ -52,21 +52,52 @@
   const SIRA = { bir: 'birinci', iki: 'ikinci', üç: 'üçüncü', dört: 'dördüncü', beş: 'beşinci', altı: 'altıncı', yedi: 'yedinci', sekiz: 'sekizinci', dokuz: 'dokuzuncu', on: 'onuncu', yirmi: 'yirminci', otuz: 'otuzuncu', kırk: 'kırkıncı', elli: 'ellinci', altmış: 'altmışıncı', yetmiş: 'yetmişinci', seksen: 'sekseninci', doksan: 'doksanıncı', yüz: 'yüzüncü', bin: 'bininci', sıfır: 'sıfırıncı' };
   O.siraOku = n => O.sayiOku(n).replace(/\S+$/, x => SIRA[x]);
   const BIRIM = { cm: 'santimetre', mm: 'milimetre', m: 'metre', km: 'kilometre', mg: 'miligram', g: 'gram', kg: 'kilogram', t: 'ton', L: 'litre', TL: 'lira', dk: 'dakika', sn: 'saniye' };
-  // Yazıyı, tarayıcının sesi yanlış okumasın diye sözcüklere çevirir: "3 + □ = 5" → "üç artı kaç eşittir beş"
+  // Yazıyı, ses yanlış okumasın diye sözcüklere çevirir: "3 + □ = 5" → "üç artı kaç eşittir beş"
   O.konus = function (s) {
     let y = ` ${s} `.replace(/[“”"*«»]/g, '').replace(/\p{Extended_Pictographic}\uFE0F?/gu, ' ')
       .replace(/\{(\d+ )?(\d+|□)\/(\d+|□)\}/g, (_, t, a, b) => `${t ? `${t}tam ` : ''}${a} bölü ${b}`)
       .replace(/_{3,}/g, 'boşluk').replace(/□/g, 'kaç')
       .replace(/(\d)\u00a0(?=\d{3})/g, '$1')
       .replace(/\b(\d{1,2})\.(\d{2})\b/g, (_, a, b) => `${Number(a)} ${b === '00' ? '' : b[0] === '0' ? `sıfır ${b[1]}` : b}`)
-      .replace(/(\d) (cm|mm|m|km|mg|g|kg|t|L|TL|dk|sn)(?!\p{L})/gu, (_, n, b) => `${n} ${BIRIM[b]}`)
-      .replace(/ \+ /g, ' artı ').replace(/ [−–] /g, ' eksi ').replace(/ × /g, ' çarpı ').replace(/ ÷ /g, ' bölü ').replace(/ = /g, ' eşittir ').replace(/ > /g, ' büyüktür ').replace(/ < /g, ' küçüktür ')
+      .replace(/ \((cm|mm|m|km|mg|g|kg|t|L|TL|dk|sn)\)/g, '')
+      .replace(/(\d|kaç) (cm|mm|m|km|mg|g|kg|t|L|TL|dk|sn)(?!\p{L})/gu, (_, n, b) => `${n} ${BIRIM[b]}`)
+      .replace(/lira’lik/g, 'liralık')
+      .replace(/ \+ /g, ' artı ').replace(/ − /g, ' eksi ').replace(/ – /g, ', ').replace(/ × /g, ' çarpı ').replace(/ ÷ /g, ' bölü ').replace(/ = /g, ' eşittir ').replace(/ > /g, ' büyüktür ').replace(/ < /g, ' küçüktür ')
       .replace(/(\d+)\.(?=\s+\p{Ll})/gu, (_, n) => O.siraOku(Number(n)))
       .replace(/(\d+)['’](?=\p{L})/gu, (_, n) => O.sayiOku(Number(n)))
       .replace(/\d+/g, n => O.sayiOku(Number(n)))
       .replace(/[()]/g, ', ').replace(/…/g, ', ').replace(/→/g, ', ').replace(/\s*\n\s*/g, ' ');
     y = y.replace(/\s+/g, ' ').replace(/\s+([.,!?:;])/g, '$1').replace(/([.!?:])[.,]+/g, '$1').replace(/,+(?=[.!?:])/g, '').replace(/,{2,}/g, ',').replace(/^[\s,]+|[\s,]+$/g, '');
+    // Boş kutulu işlem bir sorudur; sonu soru gibi yükselsin.
+    if (/ kaç\.?$/.test(y)) return `${y.replace(/\.$/, '')}?`;
     return y && !/[.!?:]$/.test(y) ? `${y}.` : y;
+  };
+  // Okuma cümle cümle yapılır: her cümlenin ayrı ses kaydı vardır, aralarda doğal durak olur.
+  O.cumleler = metin => (O.konus(metin).match(/[^.!?:]+[.!?:]+/g) || []).map(c => c.trim());
+  // Cümlenin kaydı www/ses klasöründe bu adla durur.
+  O.sesKodu = function (cumle) {
+    let h = 2166136261;
+    for (const ch of cumle.toLocaleLowerCase('tr')) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+    return ((h ^ (h >>> 13)) >>> 0).toString(36).padStart(7, '0');
+  };
+  // Sorunun ve açıklamanın okunuşu; seçeneğin okunup okunmayacağı (1 ve 2. sınıf, okunması cevabı ele vermiyorsa)
+  O.soruSoz = q => q.soz ?? q.soru;
+  O.aciklamaSoz = q => q.aciklaSoz ?? q.acikla ?? '';
+  O.okunur = (q, x) => q.konu.sinif <= 2 && !q.sessiz && !(typeof x === 'object' && q.konu.ders === 'matematik') && !!O.okunus(x);
+  // Arayüzün söylediği hazır sözler
+  O.SOZ = {
+    bildin: 'Bildin!', simdiOldu: 'Şimdi oldu!', dogrusu: 'Doğrusu bu!',
+    diyor: (kim, x) => `${kim} diyor ki: ${x}`,
+    yanildi: kim => `${kim} yanıldı. Bir daha düşün.`,
+    esDegil: 'Bu ikisi eş değil. Başkasını dene.',
+    siradaYok: 'Sırada o yok. Başkasını dene.',
+    sariTas: 'Sarı çerçeveli taşa dokun.',
+    sayiDegil: n => `${O.s(n)} değil. Bir daha dene.`,
+    kutuDegil: 'O kutuya girmez. Başka kutuyu dene.',
+    hepsi: 'Hepsini ilk denemede bildin!',
+    kaci: (toplam, dogru) => `${toplam} sorudan ${dogru} tanesini ilk denemede bildin.`,
+    zorlandin: 'Zorlandın ama hepsini bitirdin. Hatırla notuna bakıp bir daha dene.',
   };
 
   // Bir seçenek ya da taş: yazı, sayı ya da { h: görünüş, o: okunuş }
@@ -159,13 +190,31 @@
     }
     return kasa.get(k.id)[no];
   };
-  // Verilen konulardan karışık sorular: günün soruları, karışık tekrar ve sınırsız alıştırma.
+  // 1 ve 2. sınıfın alıştırma soruları, her biri önceden seslendirilebilsin diye konu başına 36 soruluk havuzdan gelir.
+  const havuzlar = new Map();
+  O.havuz = function (k) {
+    if (!havuzlar.has(k.id)) {
+      const gorulen = new Set(), yasak = new Set();
+      havuzlar.set(k.id, [0, 1, 2].map(z => Array.from({ length: 12 }, (_, i) => {
+        const f = uygunlar(k, z);
+        return uret(k, f[i % f.length], z, `havuz ${k.id} ${z} ${i}`, gorulen, yasak);
+      }).filter(Boolean)));
+    }
+    return havuzlar.get(k.id);
+  };
+  // Verilen konulardan karışık sorular: günün soruları, karışık tekrar ve alıştırma. 3 ve 4. sınıfta soru her seferinde yeniden üretilir.
   O.karisik = function (konular, tohum, adet, zorluk) {
     const R = O.rastgele(tohum), gorulen = new Set(), yasak = new Set(), sorular = [];
     let sira = [];
     for (let i = 0; i < adet * 4 && sorular.length < adet; i++) {
       if (!sira.length) sira = R.karistir(konular.filter(k => k.sorular));
-      const k = sira.pop(), z = zorluk ?? R.arasi(0, 2), q = uret(k, R.sec(uygunlar(k, z)), z, `${tohum} ${i}`, gorulen, yasak);
+      const k = sira.pop(), z = zorluk ?? R.arasi(0, 2);
+      let q;
+      if (k.sinif > 2) q = uret(k, R.sec(uygunlar(k, z)), z, `${tohum} ${i}`, gorulen, yasak);
+      else {
+        q = R.sec(O.havuz(k)[z].filter(x => !yasak.has(O.soruImza(x))));
+        if (q) yasak.add(O.soruImza(q));
+      }
       if (q) sorular.push(q);
     }
     return sorular;
