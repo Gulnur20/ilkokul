@@ -4,13 +4,13 @@
 //
 // Tarayıcıda <script> ile, Node'da require ile çalışır. Her oyun kendini O.oyunEkle ile tanıtır:
 //   id, ad, ders, simge, ozet      menüde görünenler
-//   birimler                       müfredattaki yerine göre bölüm kümeleri: { id, sinif, ad, kazanim, hikaye }
-//   tipler                         kişi kuralları: { kim: [adlar], rozet(p), kural(p), uygula(durum, p) }
+//   birimler                       müfredattaki yerine göre bölüm kümeleri: { id, sinif, ad, kazanim, hikaye, okumasiz, plan }
+//   tipler                         kişi kuralları: { kim: [adlar], rozet(p), kural(p), uygula(durum, p) }; 1. sınıfta geçenlerde resim(p)
 //   basla(birim, R, siki)          rastgele bir başlangıç durumu
 //   havuz(birim, durum, R, siki)   o duruma uyabilecek kişiler: [[tip, p], ...]
 //   anahtar(durum)                 iki durumu karşılaştırmaya yarayan yazı
 //   oku(durum)                     sesli okunacak yazı
-//   ciz(durum, { onceki, destek }) ekrandaki görünüş (HTML)
+//   ciz(durum, { onceki, destek, resimli }) ekrandaki görünüş (HTML)
 // İsteğe bağlı: yol (kendi çözüm yolunu kurar), ara (ara durum uygun mu), hedefUygun, yasak, benzer (çeldirici).
 (function (O) {
   // ---------- Rastgelelik ----------
@@ -41,6 +41,8 @@
   const uygula = (oyun, durum, k) => oyun.tipler[k.tip].uygula(durum, k.p);
   O.kural = (oyun, k) => oyun.tipler[k.tip].kural(k.p);
   O.rozet = (oyun, k) => oyun.tipler[k.tip].rozet(k.p);
+  // Okuma bilmeyen çocuk için kuralın resmi
+  O.resim = (oyun, k) => (oyun.tipler[k.tip].resim || oyun.tipler[k.tip].rozet)(k.p);
 
   // Lafı kişilerden geçirir. adimlar[0] başlangıçtır; biri kuralını uygulayamazsa zincir orada { hata } ile kopar.
   O.fisilda = function (oyun, bas, kisiler) {
@@ -88,6 +90,11 @@
     ters: { ad: 'Geriye doğru', anlat: 'Sonucu biliyoruz. İlk söylenen neydi?' },
   };
   // Bir birimdeki sekiz bölüm kolaydan zora gider. destek: laf, dizdikçe adım adım görünür.
+  // 1. sınıf henüz okumuyor: tek seçimle başlar, en çok üç kişi dizilir, laf hep adım adım görünür.
+  const PLAN_ILK = [
+    { tur: 'fazla', yer: 1, fazla: 1 }, { tur: 'fazla', yer: 1, fazla: 2 }, { tur: 'sira', yer: 2 }, { tur: 'sira', yer: 2 },
+    { tur: 'fazla', yer: 2, fazla: 1 }, { tur: 'kayip', yer: 3, bos: 2 }, { tur: 'fazla', yer: 2, fazla: 1 }, { tur: 'sira', yer: 3 },
+  ];
   const PLAN_KOLAY = [
     { tur: 'sira', yer: 2, destek: 1 }, { tur: 'fazla', yer: 2, fazla: 1, destek: 1 }, { tur: 'sira', yer: 3, destek: 1 },
     { tur: 'ters', yer: 2 }, { tur: 'fazla', yer: 3, fazla: 1, destek: 1 }, { tur: 'kayip', yer: 4, bos: 2 },
@@ -98,7 +105,7 @@
     { tur: 'sira', yer: 4 }, { tur: 'kayip', yer: 4, bos: 2, fazla: 1 }, { tur: 'fazla', yer: 3, fazla: 2 },
     { tur: 'ters', yer: 4 }, { tur: 'fazla', yer: 4, fazla: 1 },
   ];
-  O.plan = birim => birim.plan || (birim.sinif <= 2 ? PLAN_KOLAY : PLAN_ZOR);
+  O.plan = birim => birim.plan || (birim.sinif === 1 ? PLAN_ILK : birim.sinif === 2 ? PLAN_KOLAY : PLAN_ZOR);
 
   // ---------- Bölüm üretimi ----------
   const ayniKisi = (a, b) => a.tip === b.tip && String(a.p) === String(b.p);
@@ -126,16 +133,16 @@
 
   // Tek bir bölüm kurar. gorulen: aynı birimde tekrar olmasın diye önceki bölümlerin imzaları.
   O.kur = function (oyun, birim, ayar, tohum, gorulen = new Set()) {
-    const { tur, yer, fazla = 0, bos = 0, destek = 0 } = ayar;
+    const { tur, yer, fazla = 0, bos = 0 } = ayar, resimli = birim.sinif === 1, destek = resimli || !!ayar.destek;
     const R = O.rastgele(tohum), DENEME = 900;
-    const sinir = tur === 'ters' ? 1 : tur === 'kayip' || yer === 2 && !fazla ? 0.5 : 0.34;
+    const sinir = tur === 'ters' ? 1 : tur === 'kayip' || yer === 1 || yer === 2 && !fazla ? 0.5 : 0.34;
     let yedek = null, yedekOran = 1;
     for (let d = 0; d < DENEME; d++) {
       const siki = d < DENEME * 0.6;
       const yol = oyun.yol ? oyun.yol(birim, yer, R, siki) : yuru(oyun, birim, yer, R, siki);
       if (!yol) continue;
       const adimlar = O.fisilda(oyun, yol.bas, yol.kisiler), hedef = adimlar.at(-1);
-      if (hedef.hata || O.ayni(oyun, yol.bas, hedef) || oyun.hedefUygun?.(hedef, birim) === false) continue;
+      if (hedef.hata || O.ayni(oyun, yol.bas, hedef) || oyun.hedefUygun?.(hedef, birim, siki, yol.bas) === false) continue;
       const imza = `${oyun.anahtar(yol.bas)}>${oyun.anahtar(hedef)}`;
       if (gorulen.has(imza)) continue;
 
@@ -154,7 +161,7 @@
       const kapali = tur === 'kayip' ? R.karistir(cozum.map((_, s) => s)).slice(0, yer - bos) : tur === 'ters' ? cozum.map((_, s) => s) : [];
       const sayac = {};
       const b = {
-        oyun, birim, tur, yer, destek: !!destek, bas: yol.bas, hedef, cozum, imza,
+        oyun, birim, tur, yer, destek, resimli, bas: yol.bas, hedef, cozum, imza,
         kisiler: dizi.map(i => kisiler[i]).map(k => { const n = sayac[k.tip] = (sayac[k.tip] ?? -1) + 1; return { ...k, kim: oyun.tipler[k.tip].kim[n] }; }),
         sabit: cozum.map((i, s) => (kapali.includes(s) ? i : null)),
       };
@@ -230,7 +237,9 @@
   O.sinifBirimleri = sinif => O.oyunlar.flatMap(oyun => oyun.birimler.filter(b => b.sinif === sinif).map(birim => ({ oyun, birim })));
   // Yalnızca tarihten ve sınıftan üretilir: internet gerekmez, sınıftaki herkes aynı bulmacayı görür.
   O.gunluk = function (gun, sinif) {
-    const R = O.rastgele(`gun ${gun} ${sinif}`), { oyun, birim } = R.sec(O.sinifBirimleri(sinif));
+    const R = O.rastgele(`gun ${gun} ${sinif}`), birimler = O.sinifBirimleri(sinif), okumasiz = birimler.filter(x => x.birim.okumasiz);
+    // 1. sınıfta herkes oynayabilsin diye yalnızca okuma gerektirmeyen konulardan gelir.
+    const { oyun, birim } = R.sec(okumasiz.length ? okumasiz : birimler);
     const ayar = { ...R.sec(O.plan(birim).slice(2)), destek: 0 };
     const b = O.kur(oyun, birim, ayar, `gun ${gun} ${sinif}`) || O.alistirma(oyun, birim, `gun ${gun} ${sinif}`);
     return Object.assign(b, { id: `gun-${gun}-${sinif}`, gun, alistirma: false });
@@ -263,5 +272,7 @@
   // ---------- Ortak yardımcılar ----------
   O.esc = s => String(s).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
   O.buyuk = s => s.toLocaleUpperCase('tr');
+  // Kural resimlerinin parçası. sinif: yeni (eklenen), degis (değişen), sil (atılan), bos (dokunulmayan)
+  O.kutu = (sinif, ic = '') => `<i class="kutu ${sinif}">${ic}</i>`;
   O.basBuyuk = s => O.buyuk(s[0]) + s.slice(1);
 })(globalThis.Okul ??= {});
