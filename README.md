@@ -4,8 +4,6 @@
 
 Örnek: 3 sayısını önce 2 ekleyen Ada, sonra 1 çıkaran Efe duyarsa öğretmene 4 olarak ulaşır.
 
-Oyunun mantığı [Dedikodu](https://github.com/Gulnur20/gossip)'dan gelir.
-
 ## Oyna
 
 [gulnur20.github.io/ilkokul](https://gulnur20.github.io/ilkokul/): kurulum gerekmez; telefonda, tablette, bilgisayarda ve akıllı tahtada çalışır.
