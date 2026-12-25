@@ -42,7 +42,7 @@ function denetle(b, ad) {
     for (let i = 0, ip; i < b.yer && (ip = O.ipucu(b, sira)); i++) sira[ip.yer] = ip.kisi;
     bekle(O.ayni(oyun, O.fisilda(oyun, b.bas, sira.map(i => b.kisiler[i])).at(-1), b.hedef), 'ipuçları çözüme götürmüyor');
   }
-  for (const a of [...adimlar, ...(b.secenekler || [])]) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, destek: true }) + oyun.oku(a)), 'çizimde boş değer');
+  for (const a of [...adimlar, ...(b.secenekler || [])]) bekle(!/undefined|NaN|null/.test(oyun.ciz(a, { onceki: b.bas, destek: true }) + ['bas', 'hedef'].map(kart => oyun.ciz(a, { kart })).join('') + oyun.oku(a)), 'çizimde boş değer');
   for (const k of b.kisiler) bekle(!/undefined|NaN|null/.test(O.kural(oyun, k) + O.rozet(oyun, k)), 'kuralda boş değer');
   if (goster) {
     const oran = b.tur === 'ters' ? '' : ` (${z.cozumler.length}/${z.toplam})`;
