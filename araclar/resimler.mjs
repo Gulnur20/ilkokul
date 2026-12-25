@@ -1,4 +1,4 @@
-// www/js/resimler.js dosyasını üretir: oyunlarda geçen emojilerin OpenMoji çizimleri ve öğrencilerin yüzleri.
+// www/js/resimler.js dosyasını üretir: konularda geçen emojilerin OpenMoji çizimleri ve öğrencilerin yüzleri.
 // Yalnızca yeni bir resim eklenince çalıştırılır. Çizim paketleri boş bir klasöre kurulur, o klasörde çalıştırılır:
 //   npm i openmoji @dicebear/core@9 @dicebear/adventurer@9 svgo@4
 //   node <depo>/araclar/resimler.mjs
@@ -14,7 +14,7 @@ const { createAvatar } = await al('@dicebear/core'), adventurer = await al('@dic
 // Çizimler aynı sayfada yan yana duracağı için kimlik ve stil etiketi kalmamalı.
 const kucult = s => optimize(s, { floatPrecision: 1, plugins: [{ name: 'preset-default', params: { overrides: { cleanupNumericValues: { floatPrecision: 1 } } } }, 'removeXMLNS', { name: 'removeAttrs', params: { attrs: ['id', 'data-name'] } }] }).data;
 
-const kaynaklar = ['js/sozluk.js', 'js/arayuz.js', ...readdirSync(join(www, 'js/oyunlar')).map(f => `js/oyunlar/${f}`)].map(f => readFileSync(join(www, f), 'utf8')).join('\n');
+const kaynaklar = ['js/sozluk.js', 'js/gorsel.js', 'js/arayuz.js', ...readdirSync(join(www, 'js/konular')).map(f => `js/konular/${f}`)].map(f => readFileSync(join(www, f), 'utf8')).join('\n');
 const emojiler = [...new Set(kaynaklar.match(/\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu))].filter(e => !'↔↩▶'.includes(e)).sort((a, b) => b.length - a.length);
 const cizimler = {};
 for (const e of emojiler) {
