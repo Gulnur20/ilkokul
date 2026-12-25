@@ -12,6 +12,7 @@
 
 | Ders | Oyun | Konu | Sınıf |
 |---|---|---|---|
+| Okuma Yazma | Resim Treni | Okumaya hazırlık: baş, son, soldan sağa sıralama | 1 |
 | Okuma Yazma | Harf Treni | Beş harf grubuyla kelime kurma | 1 |
 | Okuma Yazma | Hece Bahçesi | Hecelerden kelime kurma | 1, 2 |
 | Okuma Yazma | Cümle Postası | Söz dizimi, büyük harf, noktalama, kesme işareti | 1, 2 |
@@ -25,6 +26,16 @@
 | Matematik | Kesir Pastanesi | Pay, payda, denk kesir | 3, 4 |
 
 Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. Dört bölüm türü bulunur: sıraya diz, fazla kişi, boş yerler, geriye doğru.
+
+### 1. sınıf: okuma bilmeden
+
+- Kurallar yazıyla değil resimle anlatılır; arkadaşa dokununca kuralı sesli okunur (cihazda Türkçe ses varsa)
+- İlk bölümde bir el, dokunulacak yeri gösterir; iki yanlıştan sonra yine yardıma gelir
+- Bölümler tek seçimle başlar, en çok üç kişi dizilir, geriye doğru bölüm yoktur
+- Resim Treni, Sayı Yolu ve Şekil Atölyesi harf bilmeden oynanır; Günün fısıltısı da bunlardan seçilir
+- Harf, hece ve cümle oyunlarında kısa ve çoğu resimli kelimeler geçer
+
+### Bütün sınıflar
 
 - Her gün, her sınıfa ayrı bir bulmaca: Günün fısıltısı
 - İlk bölümlerde laf, dizdikçe adım adım görünür
