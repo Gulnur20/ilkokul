@@ -1,8 +1,8 @@
 # Fısıltı Okulu
 
-İlkokul 1-4. sınıflar için kulaktan kulağa oynanan ders oyunları. Bir söz arkadaştan arkadaşa geçer, duyan herkes onu kendi kuralıyla değiştirir. Amaç, arkadaşları doğru sıraya dizip öğretmenin hedefi duymasını sağlamak.
+İlkokul 1-4. sınıflar için kulaktan kulağa oynanan ders oyunları. Ekranda iki şey durur: **Şimdi** ve **Hedef**. Arkadaşına dokununca “Şimdi” onun kuralıyla değişir; hedefe varınca bölüm biter.
 
-Örnek: 3 sayısını önce 2 ekleyen Ada, sonra 1 çıkaran Efe duyarsa öğretmene 4 olarak ulaşır.
+Örnek: Şimdi 3, hedef 5. 2 ekleyen Ada’ya dokun, 3 hemen 5 olur.
 
 ## Oyna
 
@@ -30,21 +30,20 @@
 | Matematik | Ölçü Dükkânı | m-cm, cm-mm ve kg-g dönüşümleri | 3, 4 |
 | Matematik | Kesir Pastanesi | Pay, payda, denk kesir | 3, 4 |
 
-Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. Dört bölüm türü bulunur: sıraya diz, fazla kişi, boş yerler, geriye doğru.
+Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. İlk bölümler tek dokunuşla çözülür, en zorları üç dokunuş ister.
 
 ### 1. sınıf: okuma bilmeden
 
 - Kurallar yazıyla değil resimle anlatılır; arkadaşa dokununca kuralı sesli okunur (cihazda Türkçe ses varsa)
-- İlk bölümde bir el, dokunulacak yeri gösterir; iki yanlıştan sonra yine yardıma gelir
-- Bölümler tek seçimle başlar, en çok üç kişi dizilir, geriye doğru bölüm yoktur
 - Resim Treni, Ses Avı, Sayı Yolu, Örüntü Boncukları, Şekil Atölyesi ve Para Kesesi harf bilmeden oynanır; Günün fısıltısı da bunlardan seçilir
 - Harf, hece ve cümle oyunlarında kısa ve çoğu resimli kelimeler geçer
 
 ### Bütün sınıflar
 
 - Her gün, her sınıfa ayrı bir bulmaca: Günün fısıltısı
-- İlk bölümlerde laf, dizdikçe adım adım görünür
-- Yanlışta süre ya da can kaybı yok; çocuk her adımda ne olduğunu görüp yeniden dener
+- Her konunun ilk bölümünde bir el, dokunulacak yeri gösterir; iki yanlıştan sonra ve ipucu istenince yine gelir
+- “500’den küçükse…” gibi koşullu kurallar 3. sınıftan önce ve bir konunun ilk üç bölümünde yoktur
+- Yanlışta süre ya da can kaybı yok; çocuk son dokunuşu geri alıp yeniden dener
 - Cihazda Türkçe ses varsa sözler ve kurallar sesli okunur
 - Karne sayfası hangi kazanımda ne kadar ilerlendiğini gösterir ve yazdırılabilir
 - Üyelik ve reklam yok; ilerleme yalnızca o cihazda saklanır
