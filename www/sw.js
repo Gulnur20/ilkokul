@@ -5,7 +5,7 @@ const DOSYALAR = ['./', 'manifest.webmanifest', 'simge-192.png', 'css/stil.css',
   ...['600', '800'].flatMap(k => ['latin', 'latin-ext'].map(d => `fonts/baloo-2-${d}-${k}-normal.woff2`)),
   ...['400', '700'].flatMap(k => ['latin', 'latin-ext'].map(d => `fonts/andika-${d}-${k}-normal.woff2`)),
   ...['motor', 'sozluk', 'yuzler', 'ses', 'arayuz'].map(d => `js/${d}.js`),
-  ...['resim-treni', 'harf-treni', 'hece-bahcesi', 'cumle-postasi', 'kelime-dostlari', 'cumle-atolyesi', 'sayi-yolu', 'carpim-pazari',
+  ...['resim-treni', 'ses-avi', 'harf-treni', 'hece-bahcesi', 'cumle-postasi', 'kelime-dostlari', 'cumle-atolyesi', 'sayi-yolu', 'carpim-pazari',
     'basamak-kulesi', 'sekil-atolyesi', 'saat-kulesi', 'kesir-pastanesi'].map(d => `js/oyunlar/${d}.js`),
 ];
 self.addEventListener('install', e => {
