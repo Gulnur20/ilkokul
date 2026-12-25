@@ -60,4 +60,6 @@
     s.voice = turkce; s.lang = 'tr-TR'; s.rate = 0.85;
     konusma.speak(s);
   };
+  // Çocuk düğmeye basmadan kendiliğinden okunanlar: oyun sesi kapalıysa susar.
+  O.anlat = metin => { if (O.sesAcik) O.seslendir(metin); };
 })(globalThis.Okul);

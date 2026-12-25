@@ -19,11 +19,12 @@
   const OK = '<svg width="14" height="22" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const HOPARLOR = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const dinle = (metin, ad = 'Sesli oku') => `<button class="dinle" data-dinle="${esc(metin)}" aria-label="${esc(ad)}">${HOPARLOR}</button>`;
-  const ust = (geri, geriAd, baslik, alt) => `<header class="ust"><a class="geri" href="${geri}" aria-label="${geriAd}">${OK}</a><div><h1 tabindex="-1">${baslik}</h1>${alt ? `<p>${alt}</p>` : ''}</div>${sesDugme()}</header>`;
+  const ust = (geri, geriAd, baslik, alt, ek = '') => `<header class="ust"><a class="geri" href="${geri}" aria-label="${geriAd}">${OK}</a><div><h1 tabindex="-1">${baslik}</h1>${alt ? `<p>${alt}</p>` : ''}</div>${ek}${sesDugme()}</header>`;
   const sesDugme = () => `<button class="ses" data-is="ses" aria-pressed="${kayit.ses}" aria-label="Oyun sesi">${kayit.ses ? '🔔' : '🔕'}</button>`;
   const birimYildiz = (oyun, birim) => O.plan(birim).reduce((t, _, i) => t + (kayit.yildiz[O.bolumId(oyun, birim, i)] || 0), 0);
   const birimCozulen = (oyun, birim) => O.plan(birim).filter((_, i) => kayit.yildiz[O.bolumId(oyun, birim, i)]).length;
   const siniflar = oyun => [...new Set(oyun.birimler.map(b => b.sinif))];
+  const OKUMASIZ = '<span class="okumasiz">Okuma gerekmez</span>';
   let bildirimSaati = 0;
   function bildir(metin) {
     const k = document.getElementById('bildirim');
@@ -47,14 +48,14 @@
     ekran.innerHTML = `<header class="tabela"><div><h1 tabindex="-1">Fısıltı Okulu</h1><p>Bir söz dolaşıyor, herkes onu biraz değiştiriyor…</p></div>${sesDugme()}</header>
       <div class="sinif-sec" role="group" aria-label="Sınıfın">${[1, 2, 3, 4].map(n => `<button data-sinif="${n}" aria-pressed="${n === s}"><b>${n}</b>. sınıf</button>`).join('')}</div>
       <a class="gunluk" href="#/gun">${O.yuz('Suna')}<span><b>Günün fısıltısı</b><small>${tarih}${seri > 1 ? ` · ${seri} gün üst üste` : ''}</small></span><strong>${gunYildiz ? yildizYazi(gunYildiz) : 'Oyna'}</strong></a>
-      <div class="bina">
+      <div class="bina ${s === 1 ? 'ilk' : ''}">
         <svg class="cati" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110 60 40h480l60 70z" fill="#c8402e"/><path d="M60 40h480l8 10H52z" fill="#a83223"/></svg>
         <svg class="can" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 0v26" stroke="#1d2b53" stroke-width="4"/><path d="M60 3h30v18H60z" fill="#e5483d"/><path d="M22 58 60 24l38 34v52H22z" fill="#fff4d6"/><path d="M12 62 60 20l48 42" fill="none" stroke="#a83223" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="76" r="19" fill="#fff" stroke="#1d2b53" stroke-width="4"/><path d="M60 76V64M60 76l9 5" stroke="#1d2b53" stroke-width="3.5" stroke-linecap="round"/></svg>
-        ${O.DERSLER.map(ders => `<section class="kat ${ders.id}"><h2>${ders.ad}</h2><div class="pencereler">${
-          O.oyunlar.filter(x => x.ders === ders.id).map(oyun => {
+        ${O.DERSLER.filter(ders => s > 1 || O.sinifBirimleri(1).some(x => x.oyun.ders === ders.id)).map(ders => `<section class="kat ${ders.id}"><h2>${ders.ad}</h2><div class="pencereler">${
+          O.oyunlar.filter(x => x.ders === ders.id && (s > 1 || siniflar(x).includes(1))).map(oyun => {
             const benim = oyun.birimler.filter(b => b.sinif === s), var_ = benim.length > 0;
             const cozulen = benim.reduce((t, b) => t + birimCozulen(oyun, b), 0), toplam = benim.length * O.BOLUM_SAYISI;
-            return `<a class="oda ${var_ ? '' : 'sonuk'}" href="#/${oyun.id}"><span class="simge" aria-hidden="true">${oyun.simge}</span><b>${oyun.ad}</b><small>${oyun.ozet}</small><em>${var_ ? `${cozulen}/${toplam} bölüm` : `${siniflar(oyun).join(', ').replace(/, (\d)$/, ' ve $1')}. sınıf`}</em></a>`;
+            return `<a class="oda ${var_ ? '' : 'sonuk'}" href="#/${oyun.id}"><span class="simge" aria-hidden="true">${oyun.simge}</span><b>${oyun.ad}</b><small>${oyun.ozet}</small>${benim.some(b => b.okumasiz) ? OKUMASIZ : ''}<em>${var_ ? `${cozulen}/${toplam} bölüm` : `${siniflar(oyun).join(', ').replace(/, (\d)$/, ' ve $1')}. sınıf`}</em></a>`;
           }).join('')}</div></section>`).join('')}
         <div class="zemin"><button data-is="nasil">Nasıl oynanır?</button><a href="#/karne">Karnem</a></div>
       </div>
@@ -68,7 +69,7 @@
     ekran.innerHTML = `${ust('#/', 'Okula dön', `<span aria-hidden="true">${oyun.simge}</span> ${oyun.ad}`, oyun.ozet)}
       <div class="birimler">${birimler.map(birim => {
         const kok = `#/${oyun.id}/${birim.id}`, sayi = kayit.alistirma[`${oyun.id}-${birim.id}`] || 0;
-        return `<section class="birim"><h2>${esc(birim.ad)}</h2><p class="etiketler"><span>${birim.sinif}. sınıf</span><span>${birimYildiz(oyun, birim)}/${O.BOLUM_SAYISI * 3} yıldız</span></p><p>${esc(birim.hikaye)}</p>
+        return `<section class="birim"><h2>${esc(birim.ad)}</h2><p class="etiketler"><span>${birim.sinif}. sınıf</span><span>${birimYildiz(oyun, birim)}/${O.BOLUM_SAYISI * 3} yıldız</span>${birim.okumasiz ? OKUMASIZ : ''}</p><div class="hikaye"><p>${esc(birim.hikaye)}</p>${dinle(birim.hikaye)}</div>
           <div class="bolumler">${O.plan(birim).map((a, i) => {
             const y = kayit.yildiz[O.bolumId(oyun, birim, i)] || 0, acik = O.bolumAcik(oyun, birim, i, kayit.yildiz);
             return acik ? `<a class="bolum ${y ? 'cozuldu' : ''}" href="${kok}/${i + 1}" aria-label="Bölüm ${i + 1}, ${O.TURLER[a.tur].ad}, ${y ? `${y} yıldız` : 'çözülmedi'}"><b>${i + 1}</b>${yildizYazi(y)}</a>`
@@ -98,15 +99,27 @@
   function bolumAc(b, { baslik, geri, sonraki }) {
     d = { b, baslik, geri, sonraki, sira: b.sabit.slice(), secim: null, elenen: [], kilit: [], yanlis: 0, ipucu: 0, asama: 'kur' };
     document.title = `${b.oyun.ad} · Fısıltı Okulu`;
-    ekran.innerHTML = `${ust(geri, 'Geri dön', b.oyun.ad, baslik)}<div class="tahta" id="tahta"></div>`;
+    ekran.innerHTML = `${b.resimli ? ust(geri, 'Geri dön', b.oyun.ad, gorev(), dinle(gorevSoz(), 'Görevi sesli oku')) : ust(geri, 'Geri dön', b.oyun.ad, baslik)}<div class="tahta" id="tahta"></div>`;
     tahtaCiz();
-    if (!Object.keys(kayit.yildiz).length && !kayit.anlatildi) nasilAc();
+    if (b.resimli) O.anlat(gorevSoz());
+    else if (!Object.keys(kayit.yildiz).length && !kayit.anlatildi) nasilAc();
   }
 
-  const secenek = () => ({ destek: d.b.destek });
+  const secenek = () => ({ destek: d.b.destek, resimli: d.b.resimli });
+  // ---------- 1. sınıf: okuma bilmeden ----------
+  // Kurallar resimle görünür, dokununca seslendirilir. İlk bölümde ve iki yanlıştan sonra el, dokunulacak yeri gösterir.
+  const gorev = () => (d.b.tur === 'kayip' ? 'Boş yerleri doldur.' : d.b.tur === 'sira' ? 'Arkadaşları sıraya diz.' : `${{ 1: 'Bir', 2: 'İki', 3: 'Üç' }[d.b.yer]} arkadaş seç.`);
+  const gorevSoz = () => `${gorev()} Başta ${d.b.oyun.oku(d.b.bas)} var. Öğretmen şunu istiyor: ${d.b.oyun.oku(d.b.hedef)}.`;
+  function elNerede() {
+    const { b } = d;
+    if (!b.resimli || !((b.no === 0 && !kayit.yildiz[b.id]) || d.yanlis > 1)) return null;
+    const ip = O.ipucu(b, d.sira, d.kilit);
+    return !ip ? 'fisilda' : d.sira[ip.yer] === null ? `k${ip.kisi}` : `s${ip.yer}`;
+  }
   function hedefKartlari() {
     const { b } = d, { oyun } = b;
-    const kart = (ad, durum, sinif) => `<div class="kart ${sinif}"><div class="kart-ust"><span>${ad}</span>${durum && oyun.id !== 'saat' ? dinle(oyun.oku(durum), `${ad}: sesli oku`) : ''}</div><div class="durum">${durum ? oyun.ciz(durum, secenek()) : '<b class="soru">?</b>'}</div></div>`;
+    const kart = (ad, durum, sinif) => `<div class="kart ${sinif}"><div class="kart-ust"><span>${ad}</span>${durum && oyun.id !== 'saat' ? dinle(oyun.oku(durum), `${sinif === 'bas' ? 'Başta' : 'Hedef'}: sesli oku`) : ''}</div><div class="durum">${durum ? oyun.ciz(durum, secenek()) : '<b class="soru">?</b>'}</div></div>`;
+    if (b.resimli) return `<div class="kartlar">${kart('💬 Başta', b.bas, 'bas')}<span class="gecis" aria-hidden="true">➜</span>${kart(`${O.yuz('Suna')} Hedef`, b.hedef, 'hedef')}</div>`;
     return `<div class="kartlar">${kart(ters() ? 'İlk söylenen' : 'Fısıldanan', ters() ? (d.secim === null ? null : b.secenekler[d.secim]) : b.bas, 'bas')}<span class="gecis" aria-hidden="true">➜</span>${kart('Hedef', b.hedef, 'hedef')}</div>`;
   }
 
@@ -125,27 +138,32 @@
     if (b.destek && !ters()) {
       const ilkBos = d.sira.indexOf(null), dizili = siradaki().slice(0, ilkBos < 0 ? undefined : ilkBos);
       const adim = O.fisilda(oyun, b.bas, dizili), son = adim.at(-1);
-      ara = `<div class="ara" aria-live="polite"><span>${dizili.length ? `${dizili[adim.length - 2].kim} ${son.hata ? 'takıldı' : 'şunu söyler'}` : 'Dizdikçe burada göreceksin'}</span>${
+      ara = b.resimli ? `<div class="ara resimli" aria-live="polite">${dizili.length ? `${O.yuz(dizili[adim.length - 2].kim)}<div class="durum">${
+        son.hata ? `<b class="takildi"><span aria-hidden="true">✋</span> ${esc(son.hata)}</b>` : oyun.ciz(son, { onceki: adim.at(-2), destek: true, resimli: true })}</div>` : '<span aria-hidden="true">👀</span>'}</div>`
+        : `<div class="ara" aria-live="polite"><span>${dizili.length ? `${dizili[adim.length - 2].kim} ${son.hata ? 'takıldı' : 'şunu söyler'}` : 'Dizdikçe burada göreceksin'}</span>${
         dizili.length ? `<div class="durum">${son.hata ? `<b class="takildi">${esc(son.hata)}</b>` : oyun.ciz(son, { onceki: adim.at(-2), destek: true })}</div>` : ''}</div>`;
     }
     const kisiler = b.kisiler.map((k, i) => {
       const s = d.sira.indexOf(i), kural = O.kural(oyun, k), sabit = s >= 0 && (b.sabit[s] !== null || d.kilit.includes(s));
-      const ic = `${O.yuz(k.kim)}<span class="soz"><b>${k.kim}</b><span>${esc(kural)}</span></span><span class="rozet" aria-hidden="true">${O.rozet(oyun, k)}</span><span class="no">${s >= 0 ? s + 1 : '+'}</span>`;
-      return `<li>${sabit ? `<div class="kisi sabit">${ic}</div>`
-        : `<button class="kisi ${s >= 0 ? 'secili' : ''}" data-kisi="${i}" data-odak="k${i}" aria-pressed="${s >= 0}" ${s < 0 && dolu ? 'disabled' : ''}>${ic}</button>`}${dinle(`${k.kim}. ${kural}`, `${k.kim}: kuralı sesli oku`)}</li>`;
+      const ic = b.resimli ? `${O.yuz(k.kim)}<span class="soz"><span class="kural-resim" aria-hidden="true">${O.resim(oyun, k)}</span><small>${k.kim}: ${esc(kural)}</small></span><span class="no">${s >= 0 ? s + 1 : '+'}</span>`
+        : `${O.yuz(k.kim)}<span class="soz"><b>${k.kim}</b><span>${esc(kural)}</span></span><span class="rozet" aria-hidden="true">${O.rozet(oyun, k)}</span><span class="no">${s >= 0 ? s + 1 : '+'}</span>`;
+      return `<li>${sabit ? `<div class="kisi sabit ${b.resimli ? 'resimli' : ''}">${ic}</div>`
+        : `<button class="kisi ${b.resimli ? 'resimli' : ''} ${s >= 0 ? 'secili' : ''}" data-kisi="${i}" data-odak="k${i}" aria-pressed="${s >= 0}" ${s < 0 && dolu ? 'disabled' : ''}>${ic}</button>`}${dinle(`${k.kim}. ${kural}`, `${k.kim}: kuralı sesli oku`)}</li>`;
     }).join('');
     const secenekler = ters() ? `<div class="secenekler" role="group" aria-label="İlk söylenen hangisiydi?">${b.secenekler.map((x, i) =>
       `<button class="secenek" data-secenek="${i}" data-odak="o${i}" aria-pressed="${d.secim === i}" ${d.elenen.includes(i) ? 'disabled' : ''}><span class="durum">${oyun.ciz(x, secenek())}</span></button>`).join('')}</div>` : '';
 
-    document.getElementById('tahta').innerHTML = `<div class="sol"><p class="gorev"><b>${T.ad}</b> ${T.anlat}</p>${hedefKartlari()}${secenekler}${serit}${ara}</div>
+    document.getElementById('tahta').innerHTML = `<div class="sol">${b.resimli ? '' : `<p class="gorev"><b>${T.ad}</b> ${T.anlat}</p>`}${hedefKartlari()}${secenekler}${serit}${ara}</div>
       <ul class="kisiler">${kisiler}</ul>
-      <div class="cubuk"><button class="btn ikinci" data-is="ipucu">İpucu</button><button class="btn ikinci" data-is="temizle">Temizle</button><button class="btn ana" data-is="fisilda" data-odak="fisilda" ${hazir() ? '' : 'disabled'}>Fısılda!</button></div>`;
+      <div class="cubuk"><button class="btn ikinci" data-is="ipucu" ${b.resimli ? 'aria-label="İpucu"' : ''}>${b.resimli ? '💡' : 'İpucu'}</button><button class="btn ikinci" data-is="temizle" ${b.resimli ? 'aria-label="Temizle"' : ''}>${b.resimli ? '🧹' : 'Temizle'}</button><button class="btn ana" data-is="fisilda" data-odak="fisilda" ${hazir() ? '' : 'disabled'}>${b.resimli ? '<span><span aria-hidden="true">🤫</span> Fısılda!</span>' : 'Fısılda!'}</button></div>`;
+    const el = elNerede();
+    if (el) document.querySelector(`[data-odak="${el}"]`)?.classList.add('goster');
     if (odak) document.querySelector(`[data-odak="${odak}"]:not(:disabled)`)?.focus({ preventScroll: true });
   }
 
   function kisiSec(i) {
     const s = d.sira.indexOf(i);
-    if (s >= 0) { d.sira[s] = null; O.cal('cikar'); } else if (d.sira.includes(null)) { d.sira[d.sira.indexOf(null)] = i; O.cal('tik'); }
+    if (s >= 0) { d.sira[s] = null; O.cal('cikar'); } else if (d.sira.includes(null)) { d.sira[d.sira.indexOf(null)] = i; O.cal('tik'); if (d.b.resimli) O.anlat(O.kural(d.b.oyun, d.b.kisiler[i])); }
     tahtaCiz(hazir() ? 'fisilda' : `k${i}`);
   }
 
@@ -176,6 +194,7 @@
   async function fisilda() {
     const benim = ++dolasim, { b } = d, { oyun } = b, kisiler = siradaki();
     d.asama = 'fisilti';
+    O.sus();
     d.adimlar = O.fisilda(oyun, ters() ? b.secenekler[d.secim] : b.bas, kisiler);
     document.getElementById('tahta').innerHTML = `<div class="sol">${hedefKartlari()}</div><ol class="zincir" id="zincir"></ol><div id="sonuc"></div>`;
     window.scrollTo({ top: 0 });
@@ -183,10 +202,10 @@
     for (const [i, k] of kisiler.slice(0, d.adimlar.length - 1).entries()) {
       const a = d.adimlar[i + 1];
       O.cal('mirilti', k.kim);
-      zincir.insertAdjacentHTML('beforeend', `<li>${O.yuz(k.kim)}<div class="balon"><small><b>${k.kim}</b> · ${esc(O.kural(oyun, k))}</small><div class="durum">${
-        a.hata ? `<b class="takildi">${esc(a.hata)}</b>` : oyun.ciz(a, { onceki: d.adimlar[i], destek: true })}</div></div></li>`);
+      zincir.insertAdjacentHTML('beforeend', `<li>${O.yuz(k.kim)}<div class="balon">${b.resimli ? `<span class="kural-resim" aria-hidden="true">${O.resim(oyun, k)}</span>` : `<small><b>${k.kim}</b> · ${esc(O.kural(oyun, k))}</small>`}<div class="durum">${
+        a.hata ? `<b class="takildi">${esc(a.hata)}</b>` : oyun.ciz(a, { onceki: d.adimlar[i], destek: true, resimli: b.resimli })}</div></div></li>`);
       zincir.lastElementChild.scrollIntoView({ block: 'nearest', behavior: az.matches ? 'auto' : 'smooth' });
-      await bekle(850);
+      await bekle(b.resimli ? 1300 : 850);
       if (benim !== dolasim) return;
     }
     sonucGoster();
@@ -204,16 +223,19 @@
       kaydet();
       O.cal('kazan');
       ic = `<h2 tabindex="-1">${ALKIS[(d.yanlis + b.hedef.toString().length) % ALKIS.length]}</h2><p class="buyuk-yildiz" role="img" aria-label="${y} yıldız">${yildizYazi(y)}</p>
-        <p>Öğretmen Suna hedefi duydu.${y < 3 ? ' İlk denemede, ipucusuz çözersen 3 yıldız alırsın.' : ''}</p>
-        <div class="dugmeler"><a class="btn ikinci" href="${d.geri}">Bölümler</a>${d.sonraki ? `<a class="btn ana" href="${d.sonraki.adres}" ${d.sonraki.adres === location.hash ? 'data-is="yenile"' : ''}>${d.sonraki.ad}</a>` : ''}</div>`;
+        ${b.resimli ? '' : `<p>Öğretmen Suna hedefi duydu.${y < 3 ? ' İlk denemede, ipucusuz çözersen 3 yıldız alırsın.' : ''}</p>`}
+        <div class="dugmeler"><a class="btn ikinci" href="${d.geri}" ${b.resimli ? 'aria-label="Bölümler"' : ''}>${b.resimli ? '🏠' : 'Bölümler'}</a>${d.sonraki ? `<a class="btn ana" href="${d.sonraki.adres}" ${d.sonraki.adres === location.hash ? 'data-is="yenile"' : ''}>${d.sonraki.ad}${b.resimli ? ' ▶' : ''}</a>` : ''}</div>`;
     } else {
       d.yanlis++;
       O.cal('olmadi');
-      ic = `<h2 tabindex="-1">Az kaldı!</h2>${son.hata ? '<p>Laf yolda takıldı, öğretmene ulaşmadı.</p>'
+      ic = b.resimli ? `<h2 tabindex="-1">Az kaldı!</h2><div class="karsilastir"><div><b aria-label="Öğretmenin duyduğu">❌</b><div class="durum">${son.hata ? '✋' : oyun.ciz(son, { resimli: true })}</div></div><div><b aria-label="Hedef">✅</b><div class="durum">${oyun.ciz(b.hedef, { resimli: true })}</div></div></div>
+        <div class="dugmeler"><button class="btn ana" data-is="tekrar"><span><span aria-hidden="true">🔄</span> Yeniden dene</span></button></div>`
+        : `<h2 tabindex="-1">Az kaldı!</h2>${son.hata ? '<p>Laf yolda takıldı, öğretmene ulaşmadı.</p>'
         : `<p>Öğretmen Suna hedefi değil, bunu duydu:</p><div class="durum">${oyun.ciz(son, { onceki: b.hedef, destek: true })}</div>`}
         <p>${ters() ? 'Yukarıdaki adımlara bak. Başka bir seçenek dene.' : 'Yukarıdaki adımlara bak. Kim daha önce ya da daha sonra konuşmalı?'}</p>
         <div class="dugmeler"><button class="btn ana" data-is="tekrar">Yeniden dene</button></div>`;
     }
+    if (b.resimli) O.anlat(kazandi ? `Aferin! Öğretmen duydu: ${oyun.oku(son)}.` : 'Az kaldı. Yeniden dene.');
     const kutu = document.getElementById('sonuc');
     kutu.innerHTML = `<div class="sonuc ${kazandi ? 'kazandi' : ''}">${O.yuz('Suna')}<div>${ic}</div></div>`;
     kutu.querySelector('h2').focus({ preventScroll: true });
