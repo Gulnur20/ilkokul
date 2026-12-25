@@ -13,16 +13,21 @@
 | Ders | Oyun | Konu | Sınıf |
 |---|---|---|---|
 | Okuma Yazma | Resim Treni | Okumaya hazırlık: baş, son, soldan sağa sıralama | 1 |
+| Okuma Yazma | Ses Avı | Kelimenin başındaki ve sonundaki sesi tanıma | 1 |
 | Okuma Yazma | Harf Treni | Beş harf grubuyla kelime kurma | 1 |
 | Okuma Yazma | Hece Bahçesi | Hecelerden kelime kurma | 1, 2 |
-| Okuma Yazma | Cümle Postası | Söz dizimi, büyük harf, noktalama, kesme işareti | 1, 2 |
+| Okuma Yazma | Cümle Postası | Söz dizimi, büyük harf; noktadan tırnağa noktalama işaretleri | 1, 2, 3, 4 |
 | Türkçe | Kelime Dostları | Zıt ve eş anlamlı kelimeler | 2, 3, 4 |
 | Türkçe | Cümle Atölyesi | Olumlu, olumsuz ve soru cümleleri, tekil-çoğul, zaman | 2, 3, 4 |
+| Türkçe | Haber Ajansı | Okuduğunu anlama: kim, nerede, ne zaman; ipucundan çıkarım | 3, 4 |
 | Matematik | Sayı Yolu | Toplama, çıkarma, yuvarlama | 1, 2, 3 |
 | Matematik | Çarpım Pazarı | Çarpma, kalansız bölme, kısa yollar | 2, 3, 4 |
 | Matematik | Basamak Kulesi | Basamak değeri, yuvarlama | 2, 3, 4 |
+| Matematik | Örüntü Boncukları | Tekrar eden, artan ve azalan örüntüler | 1, 2, 3, 4 |
 | Matematik | Şekil Atölyesi | Üçgen, kare, dikdörtgen, çember | 1, 2 |
+| Matematik | Para Kesesi | Lira ve kuruş; bozma ve bütünleme | 1, 2, 3 |
 | Matematik | Saat Kulesi | Tam, yarım, çeyrek saat ve dakikalar | 2, 3 |
+| Matematik | Ölçü Dükkânı | m-cm, cm-mm ve kg-g dönüşümleri | 3, 4 |
 | Matematik | Kesir Pastanesi | Pay, payda, denk kesir | 3, 4 |
 
 Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. Dört bölüm türü bulunur: sıraya diz, fazla kişi, boş yerler, geriye doğru.
@@ -32,7 +37,7 @@ Her konuda kolaydan zora 8 bölüm ve sınırsız alıştırma vardır. Dört b�
 - Kurallar yazıyla değil resimle anlatılır; arkadaşa dokununca kuralı sesli okunur (cihazda Türkçe ses varsa)
 - İlk bölümde bir el, dokunulacak yeri gösterir; iki yanlıştan sonra yine yardıma gelir
 - Bölümler tek seçimle başlar, en çok üç kişi dizilir, geriye doğru bölüm yoktur
-- Resim Treni, Sayı Yolu ve Şekil Atölyesi harf bilmeden oynanır; Günün fısıltısı da bunlardan seçilir
+- Resim Treni, Ses Avı, Sayı Yolu, Örüntü Boncukları, Şekil Atölyesi ve Para Kesesi harf bilmeden oynanır; Günün fısıltısı da bunlardan seçilir
 - Harf, hece ve cümle oyunlarında kısa ve çoğu resimli kelimeler geçer
 
 ### Bütün sınıflar
