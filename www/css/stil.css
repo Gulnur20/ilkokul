@@ -104,55 +104,48 @@ summary{cursor:pointer;min-height:32px}
 /* Bölüm ekranı */
 .tahta{display:grid;gap:14px}
 .sol{display:grid;gap:12px;align-content:start}
-.gorev{background:var(--kagit);border-radius:16px;padding:8px 14px;font-size:17px}
-.gorev b{color:var(--koyu)}
+.gorev{display:flex;align-items:center;gap:10px;min-height:60px;background:var(--murekkep);color:#fff;border-radius:18px;padding:7px 8px 7px 16px}
+.gorev>b{flex:1;text-wrap:balance;font:800 21px/1.15 "Baloo 2",sans-serif}
+.gorev.olmadi{background:var(--kotu)}
+.gorev.iyi{background:var(--iyi)}
+.gorev .dinle{flex:none}
+.haklar{display:flex;gap:4px}
+.haklar .yuz,.haklar i{width:34px;height:34px}
+.haklar i{border:3px dashed #fff;border-radius:50%}
 .kartlar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:6px}
 .kart{display:grid;grid-template-rows:auto 1fr;border-radius:20px;background:var(--kagit);padding:10px 12px 12px;text-align:center}
 .kart-ust{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-weight:700;font-size:16px;line-height:1.2;color:var(--soluk)}
 .okur .kart-ust:has(.dinle){justify-content:space-between}
 .kart .dinle{flex:none;width:40px;height:40px}
+.kart.simdi{box-shadow:inset 0 0 0 4px var(--renk)}
 .kart.hedef{background:var(--gunes)}
+.kart.oldu{background:var(--iyi-acik);box-shadow:inset 0 0 0 4px var(--iyi)}
+.simdi .durum{animation:degisti .35s ease-out}
+@keyframes degisti{0%{transform:scale(.8);opacity:.3}60%{transform:scale(1.08)}}
 .hedef .kart-ust{color:var(--murekkep)}
 .gecis{align-self:center;font-size:22px;color:var(--renk)}
 .durum{display:grid;place-items:center;align-content:center;gap:2px;min-height:52px}
-.soru{font:800 44px/1 "Baloo 2",sans-serif;color:var(--soluk)}
-
-.serit{display:flex;justify-content:center;gap:6px;padding:10px 6px 6px;background:var(--renk);border-radius:20px}
-.serit li{position:relative;flex:0 1 72px;text-align:center}
-.serit li:not(:last-child)::after{content:"";position:absolute;left:calc(100% - 9px);top:26px;width:24px;border-top:4px dotted #fff;z-index:0}
-.yer{position:relative;z-index:1;display:grid;justify-items:center;width:100%;color:#fff;font-size:14px;line-height:1.5}
-.serit .yuz{position:relative;z-index:1;width:min(54px,100%);height:auto;aspect-ratio:1;margin:0 auto}
-.serit button .yuz{box-shadow:0 0 0 3px #fff}
-.serit .bos{display:grid;place-items:center;border:3px dashed #fff;color:#fff;background:var(--koyu);font:800 20px "Baloo 2",sans-serif}
-.serit .son .yuz{box-shadow:0 0 0 3px var(--gunes)}
-.ara{display:grid;grid-template-columns:minmax(0,130px) 1fr;align-items:center;gap:10px;min-height:68px;background:var(--kagit);border-radius:18px;padding:6px 14px;border:3px dashed var(--renk)}
-.ara>span{font-size:16px;color:var(--soluk)}
-.ara>span:only-child{grid-column:1/-1;text-align:center}
-
-.kisiler{display:grid;gap:8px;align-content:start}
+.kisiler{display:grid;gap:12px;align-content:start}
 .kisiler li{display:flex;align-items:center;gap:8px}
-.kisi{flex:1;display:grid;grid-template-columns:52px minmax(0,1fr) auto 38px;align-items:center;gap:10px;min-height:70px;padding:8px 10px;text-align:left;background:var(--kagit);border:3px solid transparent;border-radius:20px}
+.kisi{flex:1;display:grid;grid-template-columns:52px minmax(0,1fr) auto 38px;align-items:center;gap:10px;min-height:70px;padding:8px 10px;text-align:left;background:var(--kagit);border:3px solid transparent;border-radius:20px;box-shadow:0 4px 0 #9fcfea}
 button.kisi:active{transform:scale(.985)}
 .soz b{display:block;font-size:15px;line-height:1.2;color:var(--soluk)}
 .soz span{display:block;line-height:1.25}
 .rozet{display:inline-flex;align-items:center;gap:3px;background:var(--acik);color:var(--koyu);border-radius:12px;padding:3px 10px;font-weight:700;font-size:17px;white-space:nowrap}
 .rozet:empty{display:none}
 .kisi:has(.rozet:empty){grid-template-columns:52px minmax(0,1fr) 38px}
-.no{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--cizgi);font:800 20px/1 "Baloo 2",sans-serif}
+.no{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:800 20px/1 "Baloo 2",sans-serif}
 .kisi.secili{border-color:var(--renk)}
-.kisi.secili .no,.kisi.sabit .no{background:var(--renk);color:#fff;box-shadow:none}
-.kisi.sabit{background:var(--acik)}
-.kisi:disabled{opacity:.6;cursor:default}
-.secenekler{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.secenek{background:var(--kagit);border:4px solid transparent;border-radius:20px;padding:10px 6px}
-.secenek[aria-pressed=true]{border-color:var(--renk);background:var(--acik)}
-.secenek:disabled{opacity:.3;cursor:default}
+.kisi.secili .no{background:var(--renk);color:#fff;box-shadow:none}
+.kisi:disabled{opacity:.6;cursor:default;box-shadow:none}
 .cubuk{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--gok);border-top:3px solid #9fcfea}
 .cubuk .btn{padding:4px 14px}
-.cubuk .ana{flex:1;max-width:340px;font-size:24px}
+.cubuk .btn{flex:1;max-width:260px;font-size:20px}
+.cubuk .btn:disabled{opacity:.45;cursor:default}
 
 /* Durumların görünüşü */
 .deg{background:var(--gunes);border-radius:8px;box-shadow:0 0 0 3px var(--gunes);font-style:normal}
+.cumle .deg,.haber .deg{line-height:1.1;box-shadow:3px 0 0 var(--gunes),-3px 0 0 var(--gunes)}
 .hedef .deg{background:none;box-shadow:none}
 .kelime{font-size:clamp(30px,8.5vw,42px);font-weight:700;line-height:1.2;letter-spacing:.03em}
 .resim{font-size:34px;line-height:1.15}
@@ -160,7 +153,7 @@ button.kisi:active{transform:scale(.985)}
 .heceler b{font-size:clamp(23px,6.5vw,32px);line-height:1.25;background:var(--acik);border-radius:10px;padding:0 9px}
 .heceler b.deg{background:var(--gunes)}
 .hedef .heceler b{background:#fff}
-.cumle{font-size:21px;line-height:1.45;font-weight:700;text-wrap:balance}
+.cumle{font-size:21px;line-height:1.5;font-weight:700;text-wrap:balance}
 .uclu{display:grid;gap:5px;justify-items:center}
 .uclu b{font-size:20px;line-height:1.25;background:var(--acik);border-radius:10px;padding:1px 12px}
 .uclu b.deg{background:var(--gunes)}
@@ -184,13 +177,8 @@ button.kisi:active{transform:scale(.985)}
 .kesir{display:grid;text-align:center;font:800 27px/1.1 "Baloo 2",sans-serif}
 .kesir b{padding:0 7px}
 .kesir b:first-child{border-bottom:4px solid var(--murekkep)}
-.takildi{color:var(--kotu);text-align:center}
 
 /* 1. sınıf: kural resimle, el işaretiyle */
-.ust:has(.dinle){gap:8px}
-.ust:has(.dinle) h1{font-size:24px}
-.ust:has(.dinle) p{font-size:17px;line-height:1.25;color:var(--koyu);font-weight:700}
-.ust .dinle{flex:none;width:52px;height:52px;background:var(--kagit)}
 .kart-ust:has(.yuz)>span{display:flex;align-items:center;gap:4px}
 .kart-ust .yuz{width:34px;height:34px}
 .tren{display:flex;align-items:flex-end;justify-content:center;gap:3px;font-size:26px;line-height:1.3}
@@ -226,21 +214,14 @@ button.kisi:active{transform:scale(.985)}
 .kisi.resimli .yuz,.kisi.resimli .soz,.kisi.resimli .no{grid-area:auto}
 .kisi.resimli .soz>span{display:flex}
 .kisi.resimli .soz small{display:block;margin-top:3px;font-size:14px;line-height:1.2;color:var(--soluk)}
-.ara.resimli{grid-template-columns:auto 1fr;min-height:78px}
-.ara.resimli>span:only-child{font-size:30px}
-.karsilastir{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.karsilastir>div{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:var(--gok)}
-.karsilastir:has(.cumle){grid-template-columns:1fr}
-.karsilastir:has(.cumle)>div{grid-template-columns:auto 1fr;align-items:center}
 .hikaye{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hikaye .dinle{flex:none}
 .okumasiz,.etiketler .okumasiz{justify-self:start;background:var(--iyi-acik);color:#125a31;border-radius:10px;padding:2px 9px;font-size:14px;font-weight:700}
 .oda .okumasiz{align-self:flex-start;font-size:13px;padding:2px 6px;margin-top:4px}
 .goster{position:relative;box-shadow:0 0 0 5px var(--gunes)}
 .goster::after{content:"👆";position:absolute;right:34px;bottom:-16px;z-index:6;font-size:44px;line-height:1;pointer-events:none;animation:dokun .8s ease-in-out infinite alternate}
-.serit .goster{box-shadow:none}
-.serit .goster::after{right:auto;left:50%;bottom:-14px;margin-left:-20px;font-size:36px}
-.cubuk .goster::after{right:2px;bottom:-10px}
+.cubuk .goster::after{right:6px;bottom:-8px}
+.cubuk .goster{opacity:1}
 @keyframes dokun{from{transform:translateY(8px)}to{transform:translateY(-6px)}}
 
 /* Ses, para, örüntü, ölçü, haber */
@@ -272,10 +253,8 @@ button.kisi:active{transform:scale(.985)}
 .kartlar:has(.boncuklar){grid-template-columns:1fr}
 .kartlar:has(.boncuklar) .gecis{display:none}
 .kartlar:has(.boncuklar) .kart{grid-template:auto/auto 1fr;align-items:center;padding:6px 10px}
-.karsilastir:has(.boncuklar){grid-template-columns:1fr}
-.karsilastir .boncuklar{font-size:20px}
 .boncuklar b{font-weight:400}
-.ara .boncuklar .parca,.zincir .boncuklar .parca{border-bottom:4px solid var(--renk)}
+.simdi .boncuklar .parca,.zincir .boncuklar .parca{border-bottom:4px solid var(--renk)}
 .terimler{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px}
 .terimler b{font:800 21px/1.3 "Baloo 2",sans-serif;background:var(--acik);border-radius:9px;padding:1px 8px;font-variant-numeric:tabular-nums}
 .hedef .terimler b{background:#fff}
@@ -290,21 +269,18 @@ button.kisi:active{transform:scale(.985)}
 .kunye b{font-size:16px;line-height:1.3;justify-self:start;padding:0 4px}
 .kartlar:has(.haber,.kunye){grid-template-columns:1fr}
 .kartlar:has(.haber,.kunye) .gecis{justify-self:center;transform:rotate(90deg);line-height:1}
-.secenekler:has(.haber){grid-template-columns:1fr}
-.secenekler .haber{padding:0 8px;font-size:16px}
-.ara:has(.kunye){grid-template-columns:1fr}
 
 /* Fısıltı ve sonuç */
 .zincir{display:grid;gap:10px;align-content:start}
+.zincir .ilk{padding-left:62px}
 .zincir li{display:flex;align-items:flex-end;gap:10px;animation:gel .3s ease-out}
 .balon{flex:1;background:var(--kagit);border-radius:20px 20px 20px 5px;padding:8px 14px 10px}
 .balon small{font-size:15px;color:var(--soluk)}
 @keyframes gel{from{opacity:0;transform:translateY(12px) scale(.96)}}
-.sonuc{display:flex;gap:14px;align-items:flex-start;background:var(--kagit);border-radius:26px;padding:20px 18px;border:4px solid var(--gunes);animation:gel .3s ease-out}
+.sonuc{display:flex;gap:14px;align-items:flex-start;background:var(--iyi-acik);border-radius:26px;padding:20px 18px;border:4px solid var(--iyi);animation:gel .3s ease-out}
 .sonuc>div{flex:1;display:grid;gap:8px}
 .sonuc>.yuz{width:64px;height:64px}
 .sonuc h2{font-size:32px}
-.sonuc.kazandi{border-color:var(--iyi);background:var(--iyi-acik)}
 .buyuk-yildiz{font-size:46px;line-height:1}
 .buyuk-yildiz i.dolu{display:inline-block;animation:zipla .5s ease-out backwards}
 .buyuk-yildiz i:nth-child(2){animation-delay:.15s}
@@ -324,8 +300,10 @@ dialog .dugmeler{display:grid;grid-template-columns:1fr 1fr}
 .adimlar li{counter-increment:a;display:block;position:relative;padding-left:46px;min-height:34px}
 .adimlar li::before{content:counter(a);position:absolute;left:0;top:0;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gunes);font:800 19px "Baloo 2",sans-serif}
 .ornek{display:flex;align-items:center;justify-content:center;gap:6px;margin:18px 0;padding:12px 6px;border-radius:18px;background:var(--gok)}
+.adimlar+p{margin:16px 0}
 .ornek .yuz{width:44px;height:44px}
 .ornek b{font:800 28px "Baloo 2",sans-serif}
+.ornek span{display:grid;justify-items:center}
 .ornek i{font-style:normal;font-weight:700;color:var(--koyu)}
 
 /* Karne */
@@ -348,13 +326,13 @@ td small{display:block;font-size:14px;line-height:1.35;color:var(--soluk)}
   .ilk .pencereler{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
   .zemin{padding:16px 2.5%}
   .tahta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
-  .tahta #sonuc{grid-column:1/-1}
   .durum{min-height:78px}
   .cumle{font-size:25px}
   .kelime{font-size:54px}
   .resim{font-size:46px}
 }
 @media (max-width:480px){
+  .gorev>b{font-size:19px}
   /* Rozet dar ekranda kuralın altına iner */
   .kisi{grid-template-areas:"y s n" "y r n";grid-template-columns:44px minmax(0,1fr) 34px;gap:3px 8px;padding:8px}
   .kisi:has(.rozet:empty){grid-template-columns:44px minmax(0,1fr) 34px}
