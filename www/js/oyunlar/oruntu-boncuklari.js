@@ -52,7 +52,6 @@
       return [['degis', [R.sec(d), a]], ['parcaEkle', R.sans(0.5) ? b : R.sec(d)], ['parcaAt', '']];
     },
     ara: (d, birim) => (birim.tekrar ? d.length > 1 : terimler(d).every(x => x > 0)), hedefUygun: (d, birim) => (birim.tekrar ? d.length > 1 : terimler(d).every(x => x > 0)),
-    benzer(d, birim, R) { const k = birim.kat || 1; return { i: Math.max(k, d.i + R.sec([-2, -1, 0, 1, 2]) * k), a: R.sans(0.5) ? d.a : R.sec(birim.adim) }; },
     anahtar: d => (Array.isArray(d) ? d.join(' ') : `${d.i}/${d.a}`),
     oku: d => (Array.isArray(d) ? Array.from({ length: TANE }, (_, i) => d[i % d.length]) : terimler(d)).join(', '),
     ciz(d, { onceki, destek } = {}) {

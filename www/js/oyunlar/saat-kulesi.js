@@ -9,7 +9,7 @@
     geri: { kim: ['Defne', 'Arda'], rozet: x => `−${x % 60 ? `${x} dk` : `${x / 60} sa`}`, kural: x => `Saati ${sure(x)} geri alır`, uygula: (d, x) => kay(d, -x) },
     basa: { kim: ['Mert'], rozet: () => '▢.00', kural: () => 'Yelkovanı 12’nin üstüne getirir', uygula: d => d - d % 60 },
     bucuk: { kim: ['Lale'], rozet: () => '▢.30', kural: () => 'Yelkovanı 6’nın üstüne getirir', uygula: d => d - d % 60 + 30 },
-    gecikmis: { kim: ['Umut'], rozet: () => 'buçuktan sonra → tam', kural: () => 'Yarımı geçtiyse sonraki tam saate alır', uygula: d => (d % 60 > 30 ? kay(d - d % 60, 60) : d) },
+    gecikmis: { kosul: true, kim: ['Umut'], rozet: () => '', kural: () => 'Yarımı geçtiyse sonraki tam saate alır', uygula: d => (d % 60 > 30 ? kay(d - d % 60, 60) : d) },
   };
   function yuz(d) {
     const kol = (aci, boy, kal, renk) => { const r = (aci - 90) * Math.PI / 180; return `<path d="M50 50L${(50 + Math.cos(r) * boy).toFixed(1)} ${(50 + Math.sin(r) * boy).toFixed(1)}" stroke="${renk}" stroke-width="${kal}" stroke-linecap="round"/>`; };
@@ -33,9 +33,8 @@
     tipler,
     basla: (birim, R) => R.arasi(0, GUN / birim.adim - 1) * birim.adim,
     havuz: birim => birim.kisiler,
-    benzer: (d, birim, R) => kay(d, R.sec([-60, -30, -15, 15, 30, 60, -birim.adim, birim.adim])),
     anahtar: String, oku: d => `Saat ${saat(d)}`,
-    // Destekli bölümlerde rakamla da yazar; sonrakilerde çocuk saati kendisi okur.
+    // İlk bölümlerde rakamla da yazar; sonrakilerde çocuk saati kendisi okur.
     ciz: (d, { onceki, destek } = {}) => `<span class="saatli ${onceki !== undefined && onceki !== d ? 'deg' : ''}">${yuz(d)}${destek ? `<b>${saat(d)}</b>` : ''}</span>`,
   });
 })(globalThis.Okul);

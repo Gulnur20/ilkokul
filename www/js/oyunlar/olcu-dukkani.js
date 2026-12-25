@@ -39,7 +39,6 @@
     havuz: birim => birim.kisiler,
     // Hedefte çevrilecek bir büyük birim olsun.
     hedefUygun: (d, birim, siki) => !siki || d.v > BIRIM[d.u].kat,
-    benzer: (d, birim, R) => { const v = d.v + R.sec([-3, -2, -1, 1, 2, 3]) * birim.kat; return v > 0 && v <= BIRIM[d.u].en ? { v, u: d.u } : null; },
     anahtar: d => `${d.v}${d.u}`, oku: d => parca(d.v, d.u, ...BIRIM[d.u].ad),
     ciz: (d, { onceki, kart } = {}) => `<span class="olcu"><b class="${onceki && onceki.v !== d.v ? 'deg' : ''}">${kart === 'hedef' ? `${d.v} ${d.u}` : karisik(d.v, d.u)}</b><i style="width:${Math.max(4, Math.round((d.v / BIRIM[d.u].en) * 100))}%"></i></span>`,
   });

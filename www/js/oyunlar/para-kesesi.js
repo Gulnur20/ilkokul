@@ -43,7 +43,6 @@
       ...birim.bozuk.flatMap(b => [['boz', b], ['butunle', b]]),
     ],
     ara: (d, birim) => d.length > 0 && d.length <= [4, 5, 7][birim.sinif - 1], hedefUygun: d => d.length > 0,
-    benzer(d, birim, R) { const i = R.arasi(0, d.length - 1); return sirala(R.sans(0.3) ? [...d, R.sec(birim.paralar)] : d.map((v, j) => (j === i ? R.sec(birim.paralar) : v))); },
     anahtar: d => d.join(' '), oku: d => d.map(ad).join(', '),
     ciz(d, { onceki } = {}) {
       const eski = onceki?.slice() ?? d.slice();

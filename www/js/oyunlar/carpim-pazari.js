@@ -34,7 +34,6 @@
       return R.sans(0.6) ? olur.filter(([t]) => t === 'kat' || t === 'bol') : olur;
     },
     ara: n => n > 0, hedefUygun: n => n > 1,
-    benzer: (n, birim, R) => { const x = n + R.sec([-4, -3, -2, -1, 1, 2, 3, 4]); return x > 0 ? x : null; },
     anahtar: String, oku: String,
     ciz: (n, { onceki } = {}) => `<span class="sayi ${onceki !== undefined && onceki !== n ? 'deg' : ''}">${binlik(n)}</span>`,
   });

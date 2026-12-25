@@ -72,7 +72,7 @@
         kazanim: 'T.Y.2.3 Yazma kurallarını uygulayabilme: büyük harf, noktalama, kesme işareti' },
       { id: 's3', sinif: 3, ad: 'Virgül ve ünlem', hikaye: 'Mektupta elma armut üzüm yan yana yazılmış. Hangisi nerede bitiyor?',
         kazanim: 'T.Y.3.3 Yazma kurallarını uygulayabilme: virgül, ünlem, soru ve kesme işareti' },
-      { id: 's4', sinif: 4, ad: 'İki nokta ve tırnak işareti', hikaye: 'Mektupta biri konuşuyor ama kim ne demiş belli değil. İşaretler yardım etsin!',
+      { id: 's4', sinif: 4, ad: 'İki nokta ve tırnak işareti', plan: O.planla([[1, 2], [2, 1], [2, 1], [2, 2], [3, 0], [3, 1], [3, 1], [3, 2]]), hikaye: 'Mektupta biri konuşuyor ama kim ne demiş belli değil. İşaretler yardım etsin!',
         kazanim: 'T.Y.4.3 Yazma kurallarını uygulayabilme: iki nokta, tırnak işareti, virgül, kesme işareti' },
     ],
     tipler,
@@ -84,8 +84,8 @@
       // 3 ve 4. sınıfın işaretleri: cümlede varsa öne alınır.
       const yeni = birim.sinif < 3 ? [] : R.karistir([...(dogru.some(x => x.v) ? ['virgul'] : []), ...(dogru.some(x => x.c) ? ['ikiNokta', 'tirnak'] : [])]);
       const diger = R.karistir(['buyut', 'buyut', 'buyut', ...(ozelVar ? ['ozel', 'ozel'] : []), ...(kesmeVar ? ['kesme', 'kesme'] : []), ...tasi(birim).filter(t => t !== 'sonIki' || dogru.length > 2)]);
-      const tipListe = [noktalama, R.sec(tasi(birim).filter(t => t !== 'sonIki' || dogru.length > 2))];
-      for (const t of yeni) if (tipListe.length < yer) tipListe.push(t);
+      const tasima = R.sec(tasi(birim).filter(t => t !== 'sonIki' || dogru.length > 2));
+      const tipListe = (yeni.length ? [yeni[0], ...R.karistir([...yeni.slice(1), noktalama, tasima])] : [noktalama, tasima]).slice(0, Math.max(2, yer));
       if (yer === 1) tipListe.splice(0, 2, R.sec([...tipListe, 'buyut']));
       for (const t of diger) if (tipListe.length < yer && !tipListe.includes(t)) tipListe.push(t);
       if (tipListe.length < yer) return null;
@@ -94,7 +94,7 @@
       for (const t of sira.slice().reverse()) if (GERI[t]) bas = tipler[GERI[t]].uygula(bas);
       const ilk = dogru[0];
       bas = bas.map(x => ({
-        ...x, n: '',
+        ...x, n: sira.includes(noktalama) ? '' : x.n,
         b: x.o ? !sira.includes('ozel') && !(x === ilk && sira.includes('buyut')) : x === ilk ? !sira.includes('buyut') : x.t.includes('b'),
         k: x.k && !sira.includes('kesme'), vk: x.v && !sira.includes('virgul'), ck: x.c && !sira.includes('ikiNokta'), tk: !!x.t && !sira.includes('tirnak'),
       }));
@@ -104,10 +104,6 @@
       return { bas, kisiler: sira.map(tip => ({ tip, p: '' })) };
     },
     havuz: birim => (birim.sinif === 1 ? ILK : Object.keys(tipler).filter(t => birim.sinif > 2 ? birim.sinif === 4 || !['ikiNokta', 'tirnak'].includes(t) : !YENI.includes(t))).map(t => [t, '']),
-    benzer(d, birim, R) {
-      const t = R.sec(TASI), y = tipler[t].uygula(d), i = R.arasi(0, d.length - 1);
-      return R.sans(0.5) ? y : (R.sans(0.5) ? y : d).map((x, j) => (j === i ? { ...x, b: !x.b } : x));
-    },
     anahtar: yaz, oku: yaz,
     ciz(d, { onceki, resimli } = {}) {
       const eski = onceki?.map(sozcuk);

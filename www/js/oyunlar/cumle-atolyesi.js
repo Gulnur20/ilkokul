@@ -23,7 +23,7 @@
     return [O.basBuyuk(d.cogul ? cok : tek), d.yarin ? 'yarın' : 'dün', ara, fiil + (d.soru ? '' : '.'), ...(d.soru ? [`${mi(fiil)}?`] : [])];
   }
   const yaz = d => parcala(d).join(' ');
-  const kisi = (kim, rozet, kural, uygula) => ({ kim: [kim], rozet: () => rozet, kural: () => kural, uygula: d => ({ ...d, ...uygula(d) }) });
+  const kisi = (kim, rozet, kural, uygula, kosul = false) => ({ kosul, kim: [kim], rozet: () => rozet, kural: () => kural, uygula: d => ({ ...d, ...uygula(d) }) });
 
   const tipler = {
     cogul: kisi('Ada', 'bir → çok', 'İşi yapanı çoğul yapar', () => ({ cogul: true })),
@@ -33,11 +33,13 @@
     soru: kisi('Lale', '… mi?', 'Cümleyi soruya çevirir', () => ({ soru: true })),
     cevap: kisi('Mert', '? → .', 'Soruyu düz cümleye çevirir', () => ({ soru: false })),
     // Koşullular sıranın önemini artırır: kimden sonra konuştukları her şeyi değiştirir.
-    soruysa: kisi('Selin', 'soruysa → olumsuz', 'Soru duyarsa olumsuz yapar', d => (d.soru ? { olumsuz: true } : {})),
-    yarinsa: kisi('Can', 'yarınsa → soru', 'Yarını duyarsa soruya çevirir', d => (d.yarin ? { soru: true } : {})),
-    olumsuzsa: kisi('Umut', 'olumsuzsa → dün', 'Olumsuz duyarsa düne taşır', d => (d.olumsuz ? { yarin: false } : {})),
-    cogulsa: kisi('İpek', 'çoğulsa → ters', 'Çoğul duyarsa olumluyu olumsuz, olumsuzu olumlu yapar', d => (d.cogul ? { olumsuz: !d.olumsuz } : {})),
+    soruysa: kisi('Selin', 'soruysa → olumsuz', 'Soru duyarsa olumsuz yapar', d => (d.soru ? { olumsuz: true } : {}), true),
+    yarinsa: kisi('Can', 'yarınsa → soru', 'Yarını duyarsa soruya çevirir', d => (d.yarin ? { soru: true } : {}), true),
+    olumsuzsa: kisi('Umut', 'olumsuzsa → dün', 'Olumsuz duyarsa düne taşır', d => (d.olumsuz ? { yarin: false } : {}), true),
+    cogulsa: kisi('İpek', 'çoğulsa → ters', 'Çoğul duyarsa olumluyu olumsuz, olumsuzu olumlu yapar', d => (d.cogul ? { olumsuz: !d.olumsuz } : {}), true),
   };
+  // Koşulsuz ustalarda sıra sonucu değiştirmez; ilk bölümler bu yüzden "hangi arkadaş?" sorusudur.
+  const plan = O.planla([[1, 1], [1, 2], [2, 1], [2, 1], [2, 2], [3, 0], [3, 1], [3, 1]]);
   const temel = ['cogul', 'yarin', 'dun', 'ters', 'soru', 'cevap'];
 
   O.oyunEkle({
@@ -45,16 +47,16 @@
     ozet: 'Cümleyi soruya, olumsuza, yarına çevir.',
     birimler: [
       { id: 's2', sinif: 2, ad: 'Olumlu, olumsuz, soru', hikaye: 'Atölyede cümleler tamir ediliyor. Her usta tek bir şeyi değiştiriyor.',
-        kazanim: 'T.Y.2.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler, soru cümlesinin yazımı', tip: ['yarin', 'dun', 'ters', 'soru', 'cevap', 'soruysa'] },
+        kazanim: 'T.Y.2.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler, soru cümlesinin yazımı', tip: ['yarin', 'dun', 'ters', 'soru', 'cevap'],
+        plan: O.planla([[1, 1], [1, 2], [1, 2], [2, 1], [2, 1], [2, 1], [2, 2], [2, 2]]) },
       { id: 's3', sinif: 3, ad: 'Tekil, çoğul ve zaman', hikaye: 'Bazı ustalar önce dinliyor, işine gelirse değiştiriyor.',
-        kazanim: 'T.Y.3.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa'] },
+        kazanim: 'T.Y.3.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa'], plan },
       { id: 's4', sinif: 4, ad: 'Koşullu ustalar', hikaye: 'Bugün atölyede titiz ustalar var. Kimin kimden sonra duyduğu çok önemli.',
-        kazanim: 'T.Y.4.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa', 'olumsuzsa', 'cogulsa'] },
+        kazanim: 'T.Y.4.3 Yazma kurallarını uygulayabilme: anlamlı ve kurallı cümleler', tip: [...temel, 'soruysa', 'yarinsa', 'olumsuzsa', 'cogulsa'], plan },
     ],
     tipler,
     basla: (birim, R) => ({ c: R.arasi(0, CUMLELER.length - 1), cogul: R.sans(0.3), yarin: R.sans(0.5), olumsuz: R.sans(0.4), soru: R.sans(0.3) }),
     havuz: birim => birim.tip.map(t => [t, '']),
-    benzer(d, birim, R) { const a = R.sec(['cogul', 'yarin', 'olumsuz', 'soru']); return { ...d, [a]: !d[a] }; },
     anahtar: yaz, oku: yaz,
     ciz(d, { onceki } = {}) {
       const eski = onceki && parcala(onceki);

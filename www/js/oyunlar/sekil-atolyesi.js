@@ -45,7 +45,6 @@
       return birim.kose ? [['koseBoya', [R.sec([3, 4]), r()]], ['koseBoya', [0, r()]], ['koseAt', ''], ...l] : l;
     },
     ara: (d, birim) => d.length > 1 && d.length < (birim.sinif > 1 ? 6 : 4), hedefUygun: d => d.length > 1,
-    benzer(d, birim, R) { const i = R.arasi(0, d.length - 1); return R.sans(0.3) ? d.slice().reverse() : d.map((x, j) => (j !== i ? x : R.sans(0.5) ? { ...x, r: R.sec(Object.keys(RENK)) } : { ...x, s: R.sec(Object.keys(SEKIL)) })); },
     anahtar: yaz, oku: yaz,
     ciz: (d, { onceki } = {}) => `<span class="sekiller" role="img" aria-label="${yaz(d)}">${d.map((x, i) => svg(x, onceki && yaz([onceki[i] || { s: '', r: '' }]) !== yaz([x]) ? 'deg' : '')).join('')}</span>`,
   });

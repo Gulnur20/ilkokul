@@ -53,10 +53,6 @@
       return d;
     },
     havuz: birim => birim.tip.map(t => [t, '']),
-    benzer(d, birim, R) {
-      const i = R.arasi(0, 2), f = R.sec([zit, es]);
-      return R.sans(0.35) ? tipler[R.sec(['basaAl', 'takas'])].uygula(d) : f(d[i]) ? d.map((x, j) => (j === i ? f(x) : x)) : null;
-    },
     anahtar: d => d.join(' '), oku: d => d.join(', '),
     ciz: (d, { onceki } = {}) => `<span class="uclu">${d.map((k, i) => `<b class="${onceki && onceki[i] !== k ? 'deg' : ''}">${O.esc(k)}</b>`).join('')}</span>`,
   });

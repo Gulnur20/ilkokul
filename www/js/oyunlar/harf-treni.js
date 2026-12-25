@@ -44,7 +44,6 @@
     // Kelimelerden en az birinin resmi olsun: çocuk ne okuduğunu resimden doğrular.
     hedefUygun: (k, birim, siki, bas) => O.kelimeMi(k) && yeniVar(k, birim.grup) && (!siki || resimli(k) || resimli(bas)),
     yasak: O.uygunsuz,
-    benzer: (k, birim, R) => R.sec(sozluk[birim.grup - 1].filter(x => Math.abs(x.length - k.length) <= 1)),
     anahtar: k => k, oku: k => k,
     ciz: (k, { onceki } = {}) => O.kelimeCiz(k, onceki),
   });

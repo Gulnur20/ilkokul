@@ -23,7 +23,7 @@
     takas: { kim: ['Mert', 'Ece'], rozet: ([a, b]) => `${ad(a)} ⇄ ${ad(b)}`, kural: ([a, b]) => `${ad(a)} ile ${ADLAR[b]} basamağının yerini değiştirir`,
       uygula: (d, [a, b]) => bas0(takas(d, a, b)) },
     sifirla: { kim: ['Umut'], rozet: ([b]) => `${ad(b)} = 0`, kural: ([b]) => `${ad(b)} basamağına 0 yazar`, uygula: (d, [b]) => koy(d, b, () => 0) },
-    yuvarla: { kim: ['Toprak', 'Selin'], rozet: ([b]) => `≈${10 ** b}`, kural: ([b]) => `En yakın ${['', 'onluğa', 'yüzlüğe', 'binliğe'][b]} yuvarlar`, uygula: (d, [b]) => yuvarla(d, b) },
+    yuvarla: { kim: ['Toprak', 'Selin'], rozet: ([b]) => ['', '→ onluk', '→ yüzlük', '→ binlik'][b], kural: ([b]) => `En yakın ${['', 'onluğa', 'yüzlüğe', 'binliğe'][b]} yuvarlar`, uygula: (d, [b]) => yuvarla(d, b) },
   };
   function kisiler(n, yuvarlak) {
     const l = [];
@@ -51,7 +51,6 @@
     basla: (birim, R) => Array.from({ length: R.arasi(...birim.n) }, (_, i) => R.arasi(i ? 0 : 1, 9)),
     // Programda yuvarlama en çok dört basamaklı sayılarla yapılır.
     havuz: (birim, d) => kisiler(d.length, d.length > 4 ? [] : birim.yuvarlak),
-    benzer(d, birim, R) { const a = R.arasi(0, d.length - 1), b = R.arasi(0, d.length - 1), y = d.slice(); if (a === b) y[a] = R.arasi(1, 9); else [y[a], y[b]] = [y[b], y[a]]; return y[0] ? y : null; },
     anahtar: d => d.join(''), oku: d => String(sayi(d)),
     ciz: (d, { onceki } = {}) => `<span class="basamak" role="img" aria-label="${sayi(d)}">${d.map((x, i) =>
       `<span class="${onceki && onceki[i] !== x ? 'deg' : ''}"><small>${KISA[d.length - 1 - i]}</small><b>${x}</b></span>`).join('')}</span>`,

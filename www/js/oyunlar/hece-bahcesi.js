@@ -51,7 +51,6 @@
     ara: (d, birim, siki) => d.length <= birim.enCok + 1 && (!siki || (d.length <= birim.enCok && O.kelimeMi(yaz(d)))),
     hedefUygun: (d, birim, siki) => d.length > 1 && d.length <= birim.enCok && O.kelimeMi(yaz(d)) && (birim.sinif > 1 || yaz(d).length <= 6 && (!siki || resimli(d))),
     yasak: d => O.uygunsuz(yaz(d)),
-    benzer: (d, birim, R) => R.sec(uygun.filter(k => cokluk(k) === d.length)).heceler,
     anahtar: yaz, oku: yaz,
     ciz(d, { onceki } = {}) {
       const resim = O.KELIMELER.get(yaz(d))?.resim;

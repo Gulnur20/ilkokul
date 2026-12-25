@@ -34,7 +34,6 @@
     basla: (birim, R) => { const q = R.sec(birim.payda); return [R.arasi(1, q - 1), q]; },
     havuz: birim => birim.kisiler,
     ara: ([p, q]) => p > 0 && q > 1, hedefUygun: ([p, q]) => p > 0 && p < q,
-    benzer: ([p, q], birim, R) => { const y = R.sans(0.7) ? [p + R.sec([-2, -1, 1, 2]), q] : [p, R.sec(birim.payda)]; return y[0] > 0 && y[0] < y[1] ? y : null; },
     anahtar: d => d.join('/'), oku: ([p, q]) => `${p} bölü ${q}`,
     ciz: ([p, q], { onceki } = {}) => `<span class="kesirli" role="img" aria-label="${p} bölü ${q}">${pasta([p, q])}<span class="kesir"><b class="${onceki && onceki[0] !== p ? 'deg' : ''}">${p}</b><b class="${onceki && onceki[1] !== q ? 'deg' : ''}">${q}</b></span></span>`,
   });
