@@ -136,6 +136,8 @@ button.kisi:active{transform:scale(.985)}
 .soz b{display:block;font-size:15px;line-height:1.2;color:var(--soluk)}
 .soz span{display:block;line-height:1.25}
 .rozet{display:inline-flex;align-items:center;gap:3px;background:var(--acik);color:var(--koyu);border-radius:12px;padding:3px 10px;font-weight:700;font-size:17px;white-space:nowrap}
+.rozet:empty{display:none}
+.kisi:has(.rozet:empty){grid-template-columns:52px minmax(0,1fr) 38px}
 .no{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--cizgi);font:800 20px/1 "Baloo 2",sans-serif}
 .kisi.secili{border-color:var(--renk)}
 .kisi.secili .no,.kisi.sabit .no{background:var(--renk);color:#fff;box-shadow:none}
@@ -241,6 +243,57 @@ button.kisi:active{transform:scale(.985)}
 .cubuk .goster::after{right:2px;bottom:-10px}
 @keyframes dokun{from{transform:translateY(8px)}to{transform:translateY(-6px)}}
 
+/* Ses, para, örüntü, ölçü, haber */
+.sesler{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.sesler b{display:grid;justify-items:center;font-size:31px;font-weight:400;line-height:1.2;padding:0 3px}
+.sesler small{font-size:13px;line-height:1.2;color:var(--soluk)}
+.hedef .sesler small,.sesler .deg small{color:var(--murekkep)}
+.kutu.ses{background:var(--kagit);color:var(--koyu);box-shadow:inset 0 0 0 3px var(--renk)}
+.paralar{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.para{display:inline-flex;align-items:center;justify-content:center;gap:2px;font-style:normal;color:#fff;font-family:"Baloo 2",sans-serif;line-height:1}
+.para b{font-weight:800;font-size:18px}
+.para small{font-size:11px;font-weight:800}
+.para.madeni{flex-direction:column;gap:0;width:42px;height:42px;border-radius:50%;background:#8a5a12;box-shadow:inset 0 0 0 3px #f0cf7a}
+.para.madeni b{font-size:17px}
+.para.p25{width:36px;height:36px;background:#9a4a1c;box-shadow:inset 0 0 0 3px #eeb48c}
+.para.p50{background:#5b6478;box-shadow:inset 0 0 0 3px #cfd6e2}
+.para.kagit{min-width:62px;height:34px;padding:0 6px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.para.p500{background:#6b4a9c}.para.p1000{background:#b3271e}.para.p2000{background:#23743c}.para.p5000{background:#b04e08}.para.p10000{background:#1f5fae}.para.p20000{background:#a3297a}
+.para.deg{outline:4px solid var(--gunes);outline-offset:1px}
+.hedef .para.deg{outline:0}
+.tutar{font-size:15px;font-weight:700;color:var(--soluk)}
+.hedef .tutar{color:var(--murekkep)}
+.kisi .para b{color:#fff;line-height:1}
+.kural-resim .para.kagit{min-width:36px;height:30px;padding:0 5px}
+.kural-resim .para.madeni{width:32px;height:32px}
+.kisi.resimli .soz .para small,.kural-resim .para small{display:none}
+.boncuklar{display:flex;justify-content:center;gap:2px;font-size:clamp(20px,6vw,28px);line-height:1.3}
+/* Örüntü bölünmeden tek satırda görünsün */
+.kartlar:has(.boncuklar){grid-template-columns:1fr}
+.kartlar:has(.boncuklar) .gecis{display:none}
+.kartlar:has(.boncuklar) .kart{grid-template:auto/auto 1fr;align-items:center;padding:6px 10px}
+.karsilastir:has(.boncuklar){grid-template-columns:1fr}
+.karsilastir .boncuklar{font-size:20px}
+.boncuklar b{font-weight:400}
+.ara .boncuklar .parca,.zincir .boncuklar .parca{border-bottom:4px solid var(--renk)}
+.terimler{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px}
+.terimler b{font:800 21px/1.3 "Baloo 2",sans-serif;background:var(--acik);border-radius:9px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.hedef .terimler b{background:#fff}
+.terimler b.deg{background:var(--gunes);box-shadow:none}
+.olcu{display:grid;justify-items:center;gap:8px;width:100%}
+.olcu b{font:800 25px/1.15 "Baloo 2",sans-serif;padding:0 6px}
+.olcu i{display:block;height:12px;border-radius:6px;background:var(--renk)}
+.haber{font-size:17px;line-height:1.5;text-align:left}
+.kunye{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:baseline;text-align:left}
+.kunye small{font-size:14px;color:var(--soluk);white-space:nowrap}
+.hedef .kunye small{color:var(--murekkep)}
+.kunye b{font-size:16px;line-height:1.3;justify-self:start;padding:0 4px}
+.kartlar:has(.haber,.kunye){grid-template-columns:1fr}
+.kartlar:has(.haber,.kunye) .gecis{justify-self:center;transform:rotate(90deg);line-height:1}
+.secenekler:has(.haber){grid-template-columns:1fr}
+.secenekler .haber{padding:0 8px;font-size:16px}
+.ara:has(.kunye){grid-template-columns:1fr}
+
 /* Fısıltı ve sonuç */
 .zincir{display:grid;gap:10px;align-content:start}
 .zincir li{display:flex;align-items:flex-end;gap:10px;animation:gel .3s ease-out}
@@ -259,6 +312,7 @@ button.kisi:active{transform:scale(.985)}
 @keyframes zipla{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
 .sonuc .dugmeler{margin-top:8px}
 .sonuc .btn.ana{flex:1}
+.sonuc .btn{padding-inline:12px}
 
 /* Pencere */
 dialog{border:0;border-radius:28px;padding:26px 22px;width:min(520px,calc(100vw - 32px));color:var(--murekkep);background:var(--kagit)}
@@ -303,6 +357,7 @@ td small{display:block;font-size:14px;line-height:1.35;color:var(--soluk)}
 @media (max-width:480px){
   /* Rozet dar ekranda kuralın altına iner */
   .kisi{grid-template-areas:"y s n" "y r n";grid-template-columns:44px minmax(0,1fr) 34px;gap:3px 8px;padding:8px}
+  .kisi:has(.rozet:empty){grid-template-columns:44px minmax(0,1fr) 34px}
   .kisi .yuz{width:44px;height:44px}
   .kisi .no{width:34px;height:34px}
   .rozet{font-size:15px;padding:3px 7px}

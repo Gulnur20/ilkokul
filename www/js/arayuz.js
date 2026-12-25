@@ -118,7 +118,7 @@
   }
   function hedefKartlari() {
     const { b } = d, { oyun } = b;
-    const kart = (ad, durum, sinif) => `<div class="kart ${sinif}"><div class="kart-ust"><span>${ad}</span>${durum && oyun.id !== 'saat' ? dinle(oyun.oku(durum), `${sinif === 'bas' ? 'Başta' : 'Hedef'}: sesli oku`) : ''}</div><div class="durum">${durum ? oyun.ciz(durum, secenek()) : '<b class="soru">?</b>'}</div></div>`;
+    const kart = (ad, durum, sinif) => `<div class="kart ${sinif}"><div class="kart-ust"><span>${ad}</span>${durum && oyun.id !== 'saat' ? dinle(sinif === 'bas' && oyun.metin ? oyun.metin(durum) : oyun.oku(durum), `${sinif === 'bas' ? 'Başta' : 'Hedef'}: sesli oku`) : ''}</div><div class="durum">${durum ? oyun.ciz(durum, { ...secenek(), kart: sinif }) : '<b class="soru">?</b>'}</div></div>`;
     if (b.resimli) return `<div class="kartlar">${kart('💬 Başta', b.bas, 'bas')}<span class="gecis" aria-hidden="true">➜</span>${kart(`${O.yuz('Suna')} Hedef`, b.hedef, 'hedef')}</div>`;
     return `<div class="kartlar">${kart(ters() ? 'İlk söylenen' : 'Fısıldanan', ters() ? (d.secim === null ? null : b.secenekler[d.secim]) : b.bas, 'bas')}<span class="gecis" aria-hidden="true">➜</span>${kart('Hedef', b.hedef, 'hedef')}</div>`;
   }
@@ -151,7 +151,7 @@
         : `<button class="kisi ${b.resimli ? 'resimli' : ''} ${s >= 0 ? 'secili' : ''}" data-kisi="${i}" data-odak="k${i}" aria-pressed="${s >= 0}" ${s < 0 && dolu ? 'disabled' : ''}>${ic}</button>`}${dinle(`${k.kim}. ${kural}`, `${k.kim}: kuralı sesli oku`)}</li>`;
     }).join('');
     const secenekler = ters() ? `<div class="secenekler" role="group" aria-label="İlk söylenen hangisiydi?">${b.secenekler.map((x, i) =>
-      `<button class="secenek" data-secenek="${i}" data-odak="o${i}" aria-pressed="${d.secim === i}" ${d.elenen.includes(i) ? 'disabled' : ''}><span class="durum">${oyun.ciz(x, secenek())}</span></button>`).join('')}</div>` : '';
+      `<button class="secenek" data-secenek="${i}" data-odak="o${i}" aria-pressed="${d.secim === i}" ${d.elenen.includes(i) ? 'disabled' : ''}><span class="durum">${oyun.ciz(x, { ...secenek(), kart: 'bas' })}</span></button>`).join('')}</div>` : '';
 
     document.getElementById('tahta').innerHTML = `<div class="sol">${b.resimli ? '' : `<p class="gorev"><b>${T.ad}</b> ${T.anlat}</p>`}${hedefKartlari()}${secenekler}${serit}${ara}</div>
       <ul class="kisiler">${kisiler}</ul>

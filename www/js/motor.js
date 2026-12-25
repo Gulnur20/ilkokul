@@ -10,7 +10,7 @@
 //   havuz(birim, durum, R, siki)   o duruma uyabilecek kişiler: [[tip, p], ...]
 //   anahtar(durum)                 iki durumu karşılaştırmaya yarayan yazı
 //   oku(durum)                     sesli okunacak yazı
-//   ciz(durum, { onceki, destek, resimli }) ekrandaki görünüş (HTML)
+//   ciz(durum, { onceki, destek, resimli, kart }) ekrandaki görünüş (HTML); kart: 'bas' ya da 'hedef' kartında
 // İsteğe bağlı: yol (kendi çözüm yolunu kurar), ara (ara durum uygun mu), hedefUygun, yasak, benzer (çeldirici).
 (function (O) {
   // ---------- Rastgelelik ----------
