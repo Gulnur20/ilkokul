@@ -1,8 +1,8 @@
 // www/ses klasöründeki okuma kayıtlarını ve www/js/sesler.js listesini üretir. Yeni ya da değişen cümle olunca çalıştırılır;
 // kaydı olan cümle yeniden üretilmez, artık kullanılmayan kayıt silinir.
-// Ses modeli Supertonic 3 (Supertone, OpenRAIL-M). Boş bir klasöre kurulur, o klasörde çalıştırılır:
+// Ses modeli Ahenk Cep (ozgurguler, CC BY 4.0). Boş bir klasöre kurulur, o klasörde çalıştırılır:
 //   npm i onnxruntime-node @breezystack/lamejs
-//   huggingface.co/Supertone/supertonic-3 deposunun onnx ve voice_styles klasörleri model/ altına indirilir
+//   huggingface.co/ozgurguler/ahenk-cep-tr deposunun onnx klasöründeki ahenk-cep.json, text, cond, step ve decoder.onnx ahenk-cep/ altına indirilir
 //   node <depo>/araclar/seslendir.mjs [--surec 3] [--sinif 1] [--adet 50]
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,8 +11,12 @@ import os from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SES = 'F3', ADIM = 10, HZ = 24000, KBPS = 48;
-const burasi = dirname(fileURLToPath(import.meta.url)), www = join(burasi, '..', 'www'), MODEL = join(process.cwd(), 'model');
+const ADIM = 16, KILAVUZ = 2, HZ = 24000, KBPS = 48;
+// Çocuklar rahat izlesin diye okuma biraz yavaştır, kutlamalar neşelidir.
+const YAVAS = { uslup: 'neutral', hiz: 0.88 }, NESELI = { uslup: 'cheerful', hiz: 1 };
+// Modelin tek başına söylerken takıldığı sözcükler
+const OZEL = { 'domates.': { uslup: 'calm', hiz: 1 } };
+const burasi = dirname(fileURLToPath(import.meta.url)), www = join(burasi, '..', 'www'), MODEL = join(process.cwd(), 'ahenk-cep');
 const secenek = (ad, yoksa) => { const i = process.argv.indexOf(`--${ad}`); return i < 0 ? yoksa : process.argv[i + 1]; };
 const kitap = createRequire(import.meta.url);
 [...readFileSync(join(www, 'index.html'), 'utf8').matchAll(/<script src="(js\/(?!arayuz|ses|yuzler|resimler)[\w\-/]+\.js)"/g)].forEach(m => kitap(join(www, m[1])));
@@ -20,9 +24,18 @@ const O = globalThis.Okul, yol = kod => join(www, 'ses', kod[0], `${kod}.mp3`);
 
 // Modelin doğru söylemesi için: tek harf adıyla, büyük harfli sözcük ve kısaltma okunduğu gibi yazılır.
 const HARF = { b: 'be', c: 'ce', ç: 'çe', d: 'de', f: 'fe', g: 'ge', ğ: 'yumuşak ge', h: 'he', j: 'je', k: 'ke', l: 'le', m: 'me', n: 'ne', p: 'pe', r: 're', s: 'se', ş: 'şe', t: 'te', v: 've', y: 'ye', z: 'ze' };
+const SAPKASIZ = { â: 'a', î: 'i', û: 'u', '’': "'", '‘': "'", '“': '"', '”': '"' };
 const soylenis = c => c.replace(/TBMM/g, 'te be me me').replace(/UNESCO/g, 'Unesko').replace(/(?<=\p{L})-(?=\p{L})/gu, ' ')
-  .replace(/\p{Lu}{2,}/gu, x => x[0] + x.slice(1).toLocaleLowerCase('tr'))
-  .replace(/(?<!\p{L})\p{L}(?!\p{L})/gu, x => HARF[x.toLocaleLowerCase('tr')] ?? x);
+  .replace(/(?<!\p{L})\p{L}(?!\p{L})/gu, x => HARF[x.toLocaleLowerCase('tr')] ?? x)
+  .toLocaleLowerCase('tr').replace(/[âîû’‘“”]/g, x => SAPKASIZ[x]).replace(/\s+/g, ' ').trim();
+const kutlama = c => [O.SOZ.bildin, O.SOZ.simdiOldu, O.SOZ.hepsi].includes(c) || /ilk denemede bildin|kutlu olsun|kutlarım|^Tebrikler|^Mutlu yıllar/.test(c);
+// Model tek başına heceleri söyleyemez, takılır: "el, ma." gibi hecelenmiş sözcük bütün olarak okunur.
+// Hecede tek ünlü vardır; sayı ve harf dizileri hece değildir.
+const SAYI = new Set(['bir', 'üç', 'dört', 'beş', 'on', 'kırk', 'yüz', 'bin']);
+function heceliKelime(c) {
+  const l = c.replace(/[.!?]$/, '').split(', ');
+  return l.length > 1 && l.some(x => x.length > 1) && l.every(x => /^\p{Ll}{1,5}$/u.test(x) && !SAYI.has(x) && (x.match(/[aeıioöuü]/g) ?? []).length === 1) ? `${l.join('')}.` : null;
+}
 
 const kayitlar = new Map();
 for (const [cumle, sinif] of kitap('./sozler.cjs')(O)) {
@@ -47,23 +60,35 @@ function listeyiYaz() {
 async function uret(pay, payda) {
   const paket = join(process.cwd(), 'node_modules'), ort = createRequire(join(paket, 'x.js'))('onnxruntime-node');
   const { Mp3Encoder } = await import(pathToFileURL(join(paket, '@breezystack/lamejs/dist/lamejs.js')));
-  const T = (d, s) => new ort.Tensor('float32', d, s), json = f => JSON.parse(readFileSync(join(MODEL, f), 'utf8'));
-  const [sure, yazi, tahmin, sesci] = await Promise.all(['duration_predictor', 'text_encoder', 'vector_estimator', 'vocoder'].map(f => ort.InferenceSession.create(join(MODEL, 'onnx', `${f}.onnx`), { intraOpNumThreads: 2, interOpNumThreads: 1 })));
-  const ayar = json('onnx/tts.json'), harfler = json('onnx/unicode_indexer.json'), stil = json(`voice_styles/${SES}.json`);
-  const hz = ayar.ae.sample_rate, parca = ayar.ae.base_chunk_size * ayar.ttl.chunk_compress_factor, D = ayar.ttl.latent_dim * ayar.ttl.chunk_compress_factor;
-  const [stilYazi, stilSure] = ['style_ttl', 'style_dp'].map(a => T(Float32Array.from(stil[a].data.flat(Infinity)), stil[a].dims));
+  const T = (d, s) => new ort.Tensor('float32', Float32Array.from(d), s), N = (d, s) => new ort.Tensor('int64', BigInt64Array.from(d, BigInt), s);
+  const ayar = JSON.parse(readFileSync(join(MODEL, 'ahenk-cep.json'), 'utf8')), { sample_rate: hz, hop, latent_dim: D, limits: SINIR } = ayar;
+  const [yazi, kosul, adimla, sesci] = await Promise.all(['text', 'cond', 'step', 'decoder'].map(f => ort.InferenceSession.create(join(MODEL, `${f}.onnx`), { intraOpNumThreads: 2, interOpNumThreads: 1 })));
+  const yuvarla = x => { const a = Math.floor(x), d = x - a; return d > 0.5 || (d === 0.5 && a % 2) ? a + 1 : a; };
 
-  async function soyle(cumle, tohum) {
-    const m = `<tr>${soylenis(cumle).replace(/[’‘]/g, "'").normalize('NFKD')}</tr>`, kod = Array.from({ length: m.length }, (_, i) => harfler[m.charCodeAt(i)]);
-    if (kod.some(x => x === undefined || x < 0)) throw new Error(`Modelin bilmediği harf: ${cumle}`);
-    const n = kod.length, metin = new ort.Tensor('int64', BigInt64Array.from(kod, BigInt), [1, n]), maske = T(new Float32Array(n).fill(1), [1, 1, n]);
-    const sn = (await sure.run({ text_ids: metin, style_dp: stilSure, text_mask: maske })).duration.data[0];
-    const { text_emb } = await yazi.run({ text_ids: metin, style_ttl: stilYazi, text_mask: maske });
-    const uz = Math.ceil(Math.floor(sn * hz) / parca), R = O.rastgele(`${cumle} ${tohum}`), u = () => R.arasi(1, 2 ** 30) / 2 ** 30;
-    let x = Float32Array.from({ length: D * uz }, () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u()));
-    const xMaske = T(new Float32Array(uz).fill(1), [1, 1, uz]);
-    for (let i = 0; i < ADIM; i++) x = (await tahmin.run({ noisy_latent: T(x, [1, D, uz]), text_emb, style_ttl: stilYazi, text_mask: maske, latent_mask: xMaske, total_step: T(Float32Array.of(ADIM), [1]), current_step: T(Float32Array.of(i), [1]) })).denoised_latent.data;
-    return (await sesci.run({ latent: T(x, [1, D, uz]) })).wav_tts.data.slice(0, Math.floor(sn * hz));
+  async function soyle(cumle, { uslup, hiz }) {
+    let m = soylenis(cumle);
+    if (!/[.!?]["')]*$/.test(m)) m = `${m.replace(/[,;:\- ]+$/, '')}.`;
+    const harfler = [...m], n = harfler.length, kod = harfler.map(h => ayar.vocab.indexOf(h));
+    if (kod.some(x => x < 0)) throw new Error(`Modelin bilmediği harf: ${cumle}`);
+    // Her harfin hangi sözcükte olduğu ve o sözcüğün başladığı yer
+    const baslar = harfler.flatMap((h, i) => (!i || (h !== ' ' && harfler[i - 1] === ' ') ? [i] : [])), sozcuk = harfler.map((_, i) => baslar.findLastIndex(b => b <= i));
+    const { h, dur } = await yazi.run({ ids: N(kod, [1, n]), style: N([ayar.styles.indexOf(uslup)], [1]) });
+    const sure = Float32Array.from(dur.data, x => x / hiz), toplam = baslar.map(() => 0), kare = [], yer = [];
+    sure.forEach((x, i) => { toplam[sozcuk[i]] += x; });
+    toplam.forEach((x, k) => { const u = Math.min(SINIR.max_word_frames, Math.max(1, yuvarla(x))); for (let j = 0; j < u; j++) { kare.push(k); yer.push(j / u); } });
+    const uz = kare.length;
+    const { cond } = await kosul.run({ h, dur: T(sure, [1, n]), cw: N(sozcuk, [1, n]), wstart: N(sozcuk.map(k => baslar[k]), [1, n]), fw: N(kare, [1, uz]), fp: T(yer, [1, uz]) });
+    const R = O.rastgele(`${cumle} ${secenek('tohum', 0)}`), u = () => R.arasi(1, 2 ** 30) / 2 ** 30;
+    let x = T(Float32Array.from({ length: uz * D }, () => Math.sqrt(-2 * Math.log(u())) * Math.cos(2 * Math.PI * u())), [1, uz, D]);
+    for (let i = 0; i < ADIM; i++) x = (await adimla.run({ x, cond, t: T([i / ADIM], [1]), dt: T([1 / ADIM], [1]), cfg: T([KILAVUZ], [1]) })).x_next;
+    // Sese pencere pencere çevrilir; komşu kareler de verilir ki ek yerleri duyulmasın.
+    const ses = new Float32Array(uz * hop);
+    for (let a = 0; a < uz; a += SINIR.window) {
+      const z = Math.min(uz, a + SINIR.window), b0 = Math.max(0, a - SINIR.context), b1 = Math.min(uz, z + SINIR.context), g = b1 - b0, dilim = new Float32Array(D * g);
+      for (let i = 0; i < g; i++) for (let c = 0; c < D; c++) dilim[c * g + i] = x.data[(b0 + i) * D + c];
+      ses.set((await sesci.run({ z: T(dilim, [1, D, g]) })).audio.data.subarray((a - b0) * hop, (z - b0) * hop), a * hop);
+    }
+    return ses;
   }
   // Baştaki ve sondaki sessizliği kırpar.
   function kirp(s) {
@@ -94,14 +119,8 @@ async function uret(pay, payda) {
   }
 
   for (const [kod, { cumle }] of eksik.filter((_, i) => i % payda === pay)) {
-    let s, hiz;
-    // Okuma hızı olağan dışıysa model hece yutmuş ya da uzatmıştır: başka tohumla yeniden dener.
-    for (let t = Number(secenek('tohum', 0)), i = 0; i < 3; i++, t++) {
-      s = kirp(await soyle(cumle, t));
-      hiz = cumle.length / (s.length / hz);
-      if (s.length > hz * 0.25 && (cumle.length < 12 || (hiz > 7 && hiz < 22))) break;
-      if (i === 2) console.log(`dinlenmeli (${hiz.toFixed(1)} harf/sn): ${kod} ${cumle}`);
-    }
+    const metin = heceliKelime(cumle) ?? cumle, s = kirp(await soyle(metin, OZEL[metin] ?? (kutlama(cumle) ? NESELI : YAVAS)));
+    if (s.length < hz * 0.2) console.log(`dinlenmeli (${(s.length / hz).toFixed(2)} sn): ${kod} ${cumle}`);
     mkdirSync(dirname(yol(kod)), { recursive: true });
     writeFileSync(`${yol(kod)}.yarim`, mp3(hazirla(s)));
     renameSync(`${yol(kod)}.yarim`, yol(kod));
