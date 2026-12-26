@@ -19,10 +19,10 @@
   const yildizYazi = n => `<span class="yildizlar" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= n ? 'dolu' : ''}">${YILDIZ}</i>`).join('')}</span>`;
   const OK = '<svg width="14" height="22" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const HOPARLOR = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const dinle = (metin, ad = 'Sesli oku') => `<button class="dinle" data-dinle="${esc(metin)}" aria-label="${esc(ad)}">${HOPARLOR}</button>`;
+  // Kaydı olan söz her cihazda okunur; olmayanın düğmesi yalnızca cihazda Türkçe ses varsa görünür (html.okur).
+  const dinle = (metin, ad = 'Sesli oku') => `<button class="dinle ${O.kayitli(metin) ? 'kayitli' : ''}" data-dinle="${esc(metin)}" aria-label="${esc(ad)}">${HOPARLOR}</button>`;
   const sesDugme = () => `<button class="ses" data-is="ses" aria-pressed="${kayit.ses}" aria-label="Oyun sesi">${kayit.ses ? '🔔' : '🔕'}</button>`;
   const ust = (geri, geriAd, baslik, alt) => `<header class="ust"><a class="geri" href="${geri}" aria-label="${geriAd}">${OK}</a><div><h1 tabindex="-1">${baslik}</h1>${alt ? `<p>${alt}</p>` : ''}</div>${sesDugme()}</header>`;
-  const SESYOK = '<p class="sesyok">Bu cihazda Türkçe okuma sesi bulunamadı. Soruları yanındaki bir büyük okuyabilir.</p>';
   let bildirimSaati = 0;
   function bildir(metin) {
     const k = document.getElementById('bildirim');
@@ -68,9 +68,8 @@
       <a class="gunluk" href="#/gun">${O.yuz('Suna')}<span><b>Günün 5 sorusu</b><small>${tarih}${seri > 1 ? ` · ${seri} gün üst üste` : ''}</small></span><strong>${gunYildiz ? yildizYazi(gunYildiz) : 'Çöz'}</strong></a>
       <div class="defterler">${O.DERSLER.map(defter).join('')}</div>
       ${devam ? `<a class="devam kagit" href="#/${devam[0].id}/${devam[1] + 1}"><span><small>Kaldığın yer</small><b>${bicim(devam[0].ad)}</b> ${bicim(O.bolumAdi(...devam))}</span><strong>Devam et</strong></a>` : ''}
-      ${s === 1 ? SESYOK : ''}
       <nav class="alt"><button class="btn ikinci" data-is="nasil">Nasıl oynanır?</button><a class="btn ikinci" href="#/karne">Karnem</a></nav>
-      <p class="dip">Türkiye Yüzyılı Maarif Modeli ilkokul Türkçe ve matematik programlarına göre hazırlandı. İlerleme yalnızca bu cihazda saklanır.<br>Çizimler: <a href="https://openmoji.org">OpenMoji</a> (CC BY-SA 4.0). Yüzler: Lisa Wischofsky, Adventurer (<a href="https://creativecommons.org/licenses/by/4.0/deed.tr">CC BY 4.0</a>).</p>`);
+      <p class="dip">Türkiye Yüzyılı Maarif Modeli ilkokul Türkçe ve matematik programlarına göre hazırlandı. İlerleme yalnızca bu cihazda saklanır.<br>Çizimler: <a href="https://openmoji.org">OpenMoji</a> (CC BY-SA 4.0). Yüzler: Lisa Wischofsky, Adventurer (<a href="https://creativecommons.org/licenses/by/4.0/deed.tr">CC BY 4.0</a>).<br>Okuma sesi yapaydır: ozgurguler, <a href="https://huggingface.co/ozgurguler/ahenk-cep-tr">Ahenk Cep</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.tr">CC BY 4.0</a>).</p>`);
   }
 
   // ---------- Defter: bir sınıfın bir dersindeki konular ----------
@@ -91,7 +90,6 @@
       <div class="konu-sayfa">${hatirlaKart(k)}
         <div><ol class="bolumler">${bolumleri(k).map(i => { const y = yildizi(k, i); return `<li><a class="bolum ${y ? 'cozuldu' : ''}" href="#/${k.id}/${i + 1}"><b>${i + 1}</b><span>${bicim(O.bolumAdi(k, i))}</span>${yildizYazi(y)}<span class="gizli">${y ? `${y} yıldız` : 'çözülmedi'}</span></a></li>`; }).join('')}</ol>
           ${k.sorular ? `<a class="btn ikinci tam" href="#/${k.id}/alistirma">♾️ Sınırsız alıştırma</a>${sayi ? `<p class="sayac">Alıştırmalarda ${sayi} soruyu ilk denemede bildin.</p>` : ''}` : ''}
-          ${k.sinif === 1 ? SESYOK : ''}
           <details><summary>Öğretmen ve veliler için</summary><p>Bu konunun bağlı olduğu öğrenme çıktıları:</p><ul>${k.kod.map(c => `<li><b>${c}</b> ${esc(O.PROGRAM[c])}</li>`).join('')}</ul></details></div>
       </div>`);
   }
@@ -112,11 +110,7 @@
   let d = null;
   const soru = () => d.sorular[d.i];
   const bosDurum = () => ({ hata: 0, bitti: false, acildi: false, mesaj: '', yanlis: [], secili: null, eslesen: [], dizilen: 0, adimHata: 0, rakam: '', ayrilan: 0, titre: null });
-  const kucukler = q => q.konu.sinif <= 2;
-  // Seçeneğin yanında okuma düğmesi: yalnızca 1 ve 2. sınıfta, okunması cevabı ele vermiyorsa
-  const okunur = (q, x) => kucukler(q) && !q.sessiz && !(typeof x === 'object' && q.konu.ders === 'matematik') && O.okunus(x);
-  const soruSoz = q => q.soz ?? q.soru;
-  const aciklama = q => q.aciklaSoz ?? q.acikla ?? '';
+  const { okunur, soruSoz, aciklamaSoz: aciklama, SOZ } = O;
 
   function basla(sorular, secenek) {
     d = { sorular, i: 0, sonuc: [], h: bosDurum(), ...secenek };
@@ -130,7 +124,7 @@
   function metinGoster(m) {
     const yazi = `${m.resim ? `<span class="metin-resim" aria-hidden="true">${m.resim}</span>` : ''}${paragraf(m)}`;
     bas(document.getElementById('tahta'), `<article class="metin kagit"><h2>${bicim(m.baslik)}</h2>${m.dinle
-      ? `<div class="kulak">${O.yuz('Suna')}<p>Dikkatle dinle. İstersen bir daha dinleyebilirsin.</p><button class="btn ana" data-dinle="${esc(m.yazi)}">${HOPARLOR} Dinle</button></div><div class="yazisi">${SESYOK}${yazi}</div><details class="kulak-yazi"><summary>Yazısını göster</summary>${yazi}</details>`
+      ? `<div class="kulak">${O.yuz('Suna')}<p>Dikkatle dinle. İstersen bir daha dinleyebilirsin.</p><button class="btn ana" data-dinle="${esc(m.yazi)}">${HOPARLOR} Dinle</button></div><details class="kulak-yazi"><summary>Yazısını göster</summary>${yazi}</details>`
       : `${dinle(m.yazi, 'Metni sesli oku')}${yazi}`}</article>
       <div class="cubuk"><button class="btn ana" data-is="sorular">Sorulara geç</button></div>`);
   }
@@ -140,6 +134,7 @@
     document.body.dataset.ders = soru().konu.ders;
     tahtaCiz();
     window.scrollTo(0, 0);
+    O.sesIndir(`${soruSoz(soru())} ${aciklama(soru())}`);
     if (soru().konu.sinif === 1) O.anlat(soruSoz(soru()));
   }
 
@@ -151,7 +146,7 @@
     sec(q, h) {
       return `<ul class="fisiltilar ${q.buyuk ? 'resimli' : ''} ${q.genis ? 'genisler' : ''}">${q.secenekler.map((x, i) => {
         const hatali = h.yanlis.includes(i), dogru = h.bitti && i === q.yer;
-        return `<li class="${hatali || (h.bitti && !dogru) ? 'soluk' : ''}">${O.yuz(q.kimler[i])}<button class="fisilti ${dogru ? 'dogru' : hatali ? 'hatali' : ''}" data-sec="${i}" data-odak="sec${i}" ${hatali || h.bitti ? 'disabled' : ''}><span class="gizli">${q.kimler[i]}: ${typeof x === 'object' && !q.sessiz ? esc(O.konus(O.okunus(x))) : ''}</span><span class="cevap ${kisaMi(q.secenekler)}">${O.deger(x)}</span>${dogru ? TIK : hatali ? CARPI : ''}</button>${okunur(q, x) ? dinle(`${q.kimler[i]} diyor ki: ${O.okunus(x)}`, `${q.kimler[i]}: sesli oku`) : ''}</li>`;
+        return `<li class="${hatali || (h.bitti && !dogru) ? 'soluk' : ''}">${O.yuz(q.kimler[i])}<button class="fisilti ${dogru ? 'dogru' : hatali ? 'hatali' : ''}" data-sec="${i}" data-odak="sec${i}" ${hatali || h.bitti ? 'disabled' : ''}><span class="gizli">${q.kimler[i]}: ${typeof x === 'object' && !q.sessiz ? esc(O.konus(O.okunus(x))) : ''}</span><span class="cevap ${kisaMi(q.secenekler)}">${O.deger(x)}</span>${dogru ? TIK : hatali ? CARPI : ''}</button>${okunur(q, x) ? dinle(SOZ.diyor(q.kimler[i], O.okunus(x)), `${q.kimler[i]}: sesli oku`) : ''}</li>`;
       }).join('')}</ul>`;
     },
     esle(q, h) {
@@ -204,7 +199,7 @@
     d.sonuc[d.i] = !h.hata;
     O.cal(acildi ? 'olmadi' : 'dogru');
     tahtaCiz('devam');
-    const soz = `${acildi ? 'Doğrusu bu' : h.hata ? 'Şimdi oldu' : 'Bildin'}! ${aciklama(q)}`;
+    const soz = `${acildi ? SOZ.dogrusu : h.hata ? SOZ.simdiOldu : SOZ.bildin} ${aciklama(q)}`;
     duyur(O.konus(soz));
     if (q.konu.sinif === 1) O.anlat(soz, 450);
   }
@@ -227,7 +222,7 @@
       h.yanlis.push(i);
       // Geriye tek seçenek kaldıysa sormanın anlamı yok: doğrusu gösterilir.
       if (h.yanlis.length > 1 || q.secenekler.length === 2) { h.hata++; return bitir(true); }
-      return olmadi(ipuclu(q, `${q.kimler[i]} yanıldı. Bir daha düşün.`), 'sec0');
+      return olmadi(ipuclu(q, SOZ.yanildi(q.kimler[i])), 'sec0');
     },
     esle(v) {
       const q = soru(), { h } = d, i = Number(v.slice(1)), x = q.ciftler[i][v[0] === 'l' ? 0 : 1];
@@ -242,7 +237,7 @@
         return tahtaCiz('sonraki');
       }
       h.titre = [v, diger];
-      return olmadi(ipuclu(q, 'Bu ikisi eş değil. Başkasını dene.'), diger);
+      return olmadi(ipuclu(q, SOZ.esDegil), diger);
     },
     sirala(v) {
       const q = soru(), { h } = d, i = Number(v);
@@ -253,7 +248,7 @@
         return tahtaCiz('sonraki');
       }
       h.adimHata++; h.titre = i;
-      return olmadi(h.adimHata > 1 ? 'Sarı çerçeveli taşa dokun.' : ipuclu(q, 'Sırada o yok. Başkasını dene.'), `sira${i}`);
+      return olmadi(h.adimHata > 1 ? SOZ.sariTas : ipuclu(q, SOZ.siradaYok), `sira${i}`);
     },
     yaz(v) {
       const q = soru(), { h } = d;
@@ -262,17 +257,17 @@
       else {
         if (!h.rakam) return undefined;
         if (Number(h.rakam) === q.cevap) return bitir();
-        const yazilan = O.s(Number(h.rakam));
+        const yazilan = Number(h.rakam);
         h.rakam = ''; h.titre = true;
         if (h.hata) { h.hata++; return bitir(true); }
-        return olmadi(ipuclu(q, `${yazilan} değil. Bir daha dene.`), 'r5');
+        return olmadi(ipuclu(q, SOZ.sayiDegil(yazilan)), 'r5');
       }
       O.cal('tik');
       return tahtaCiz(`r${v}`);
     },
     ayir(v) {
       const q = soru(), { h } = d, i = Number(v), [x, yer] = q.ogeler[h.ayrilan];
-      if (i !== yer) { h.yanlis.push(i); h.titre = i; return olmadi(ipuclu(q, 'O kutuya girmez. Başka kutuyu dene.'), 'kutu0'); }
+      if (i !== yer) { h.yanlis.push(i); h.titre = i; return olmadi(ipuclu(q, SOZ.kutuDegil), 'kutu0'); }
       h.ayrilan++; h.yanlis = []; h.mesaj = '';
       if (h.ayrilan === q.ogeler.length) return bitir();
       O.cal('dogru');
@@ -295,7 +290,7 @@
     if (d.alistirma) kayit.alistirma[d.alistirma] = (kayit.alistirma[d.alistirma] || 0) + dogru;
     kaydet();
     O.cal('kazan');
-    const soz = dogru === toplam ? 'Hepsini ilk denemede bildin!' : dogru ? `${toplam} sorudan ${dogru} tanesini ilk denemede bildin.` : 'Zorlandın ama hepsini bitirdin. Hatırla notuna bakıp bir daha dene.';
+    const soz = dogru === toplam ? SOZ.hepsi : dogru ? SOZ.kaci(toplam, dogru) : SOZ.zorlandin;
     if (d.sorular[0].konu.sinif === 1) O.anlat(soz, 700);
     const ileri = d.sonraki && `<a class="btn ${yanlislar.length ? 'ikinci' : 'ana'}" href="${d.sonraki.adres}" ${d.sonraki.adres === location.hash ? 'data-is="yenile"' : ''}>${d.sonraki.ad}</a>`;
     bas(document.getElementById('tahta'), `<div class="sonuc kagit" id="sonuc">${O.yuz('Suna')}<div><h2 tabindex="-1">${y === 3 ? 'Harika!' : y === 2 ? 'Aferin!' : 'Bitirdin!'}</h2><p class="buyuk-yildiz" role="img" aria-label="${y} yıldız">${yildizYazi(y)}</p><p>${soz}</p></div>

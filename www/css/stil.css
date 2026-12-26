@@ -53,9 +53,7 @@ main{max-width:1080px;margin:0 auto;padding:16px 16px 40px}
 .yildizlar svg,.puan svg{display:block;width:100%;height:100%;fill:none;stroke:#8b94aa}
 :is(.yildizlar,.puan) .dolu svg{fill:#ffcc2b;stroke:#7a5200}
 .dinle{display:none;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;color:var(--renk);background:var(--acik)}
-.okur .dinle{display:grid}
-.sesyok{margin:14px 0;color:var(--soluk);font-size:16px}
-.okur .sesyok{display:none}
+:is(.okur .dinle,.dinle.kayitli){display:grid}
 .bildirim{position:fixed;left:16px;right:16px;bottom:calc(30px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;padding:12px 18px;border:2px solid var(--murekkep);border-radius:var(--el);background:var(--gunes);text-align:center;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:9}
 .bildirim.acik{opacity:1;transform:none}
 
@@ -97,7 +95,6 @@ main{max-width:1080px;margin:0 auto;padding:16px 16px 40px}
 .devam>span{flex:1}
 .devam small{display:block;font-size:15px;color:var(--soluk)}
 .devam strong{background:var(--gunes)}
-[data-ekran=ana] .sesyok{max-width:620px;margin:0 auto 18px;color:#4a3414}
 .alt{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px;margin:0 auto 18px}
 .dip{font-size:15px;color:#4a3414;text-align:center;text-wrap:balance}
 
@@ -227,7 +224,7 @@ details li{margin-top:6px}
 .cubuk>.btn{display:flex;width:100%;margin:0 auto}
 .cubuk .btn{flex:1;max-width:300px;padding-inline:10px}
 .panel{position:relative;max-width:620px;margin:0 auto 10px;padding:8px 14px;background:var(--kagit);border:2px solid var(--murekkep);border-radius:var(--el);line-height:1.4;animation:gel .2s ease-out}
-.okur .panel:has(.dinle){padding-right:62px}
+:is(.okur .panel:has(.dinle),.panel:has(.kayitli)){padding-right:62px}
 .panel .dinle{position:absolute;right:8px;top:50%;margin-top:-23px}
 .panel h2{font-size:25px;color:var(--iyi);transform:rotate(-1.5deg);transform-origin:left}
 .iyi .panel{border-color:var(--iyi)}
@@ -242,12 +239,8 @@ details li{margin-top:6px}
 .metin p+p{margin-top:8px}
 .metin>.dinle{position:absolute;right:12px;top:10px}
 .metin-resim{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:70px;line-height:1.1}
-.kulak{display:none;justify-items:center;gap:12px;text-align:center;padding:12px 0}
+.kulak{display:grid;justify-items:center;gap:12px;text-align:center;padding:12px 0}
 .kulak .yuz{width:96px;height:96px}
-.okur .kulak{display:grid}
-.okur .yazisi{display:none}
-.kulak-yazi{display:none}
-.okur .kulak-yazi{display:block}
 .kulak-yazi p{color:var(--murekkep);font-size:19px}
 
 /* Sorulardaki resimler ve işaretler */
