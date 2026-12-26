@@ -16,12 +16,12 @@
 - Yanılan çocuk bir daha düşünür; yine olmazsa doğrusu nedeniyle birlikte gösterilir. Süre ve can yoktur
 - Bölüm bitince yanlışlar doğrularıyla listelenir ve yeniden çözülebilir
 - “Hatırla” düğmesi konunun kuralını kısaca anlatır
-- Günün 5 sorusu, karışık tekrar ve sınırsız alıştırma
+- Günün 5 sorusu, karışık tekrar ve alıştırma. 1 ve 2. sınıfta alıştırma konu başına 36 seslendirilmiş sorudan gelir, 3 ve 4. sınıfta sorular her seferinde yeniden üretilir
 - Karne hangi konuda ne kadar ilerlendiğini ve tekrar edilecek konuları gösterir, yazdırılabilir
-- 1. sınıfta sorular kendiliğinden sesli okunur (cihazda Türkçe ses varsa); bütün sınıflarda hoparlör düğmesi vardır
+- 1. sınıfta sorular kendiliğinden sesli okunur; bütün sınıflarda hoparlör düğmesi vardır
 - Üyelik ve reklam yok; ilerleme yalnızca o cihazda saklanır. Bir kez açıldıktan sonra internetsiz de çalışır
 
-Okuma, tarayıcının kendi Türkçe sesiyle yapılır. Bazı tarayıcıların sesi çevrim içidir; o zaman okunan cümle tarayıcının ses hizmetine gider.
+Sorular, açıklamalar ve metinler önceden hazırlanmış kayıtlardan okunur; her cihazda aynı ses duyulur. Kayıtlardaki ses bilgisayarla üretilmiştir, gerçek bir kişiye ait değildir. 3 ve 4. sınıfın alıştırma sorularından kaydı olmayanları tarayıcının kendi Türkçe sesi okur; bazı tarayıcıların sesi çevrim içidir, o zaman okunan cümle tarayıcının ses hizmetine gider.
 
 ## Konular
 
@@ -77,10 +77,12 @@ node araclar/kontrol.cjs m3 --goster      # 3. sınıf matematiğin sorularını
 - `www/js/gorsel.js`: sorulardaki saat, para, kesir, şekil, grafik gibi resimler
 - `www/js/arayuz.js`, `www/js/ses.js`, `www/css/stil.css`: arayüz ve ses
 - `www/js/resimler.js`: çizimler. Konulara yeni bir emoji eklenince `araclar/resimler.mjs` ile yeniden üretilir
+- `www/ses/`, `www/js/sesler.js`: okuma kayıtları ve listesi. Bir cümle eklenince ya da değişince `araclar/seslendir.mjs` ile üretilir; kaydı olmayan cümleyi tarayıcı okur
 - `www/` klasörü main dalına her pushta denetlenip GitHub Pages'te yayınlanır (`.github/workflows/sayfa.yml`)
 
-## Çizimler ve yazı tipleri
+## Çizimler, ses ve yazı tipleri
 
 - Resimler: [OpenMoji](https://openmoji.org), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr). Dosyalar küçültüldü, simit yeniden çizildi
 - Yüzler: Lisa Wischofsky, [Adventurer](https://www.figma.com/community/file/1184595184137881796), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr). DiceBear ile birleştirildi
+- Ses: ozgurguler, [Ahenk Cep](https://huggingface.co/ozgurguler/ahenk-cep-tr), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr). Kayıtlar bu yapay sesle bilgisayarda üretildi
 - Yazı tipleri: el yazısı Mali ve okumayı yeni öğrenenler için tasarlanmış Andika (SIL Open Font License)
