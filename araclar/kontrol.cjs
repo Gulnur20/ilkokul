@@ -1,7 +1,7 @@
 // Bütün soruları üretir ve denetler: tek doğru cevap var mı, seçenekler farklı mı, işlemler doğru mu, okunuş temiz mi,
-// her resmin çizimi var mı, programdaki hangi çıktının konusu yok?
+// her resmin çizimi ve her cümlenin ses kaydı var mı, programdaki hangi çıktının konusu yok?
 // Kullanım: node araclar/kontrol.cjs [konu kimliğinin başı...] [--goster] [--kapsam]
-const { existsSync, readFileSync } = require('node:fs');
+const { existsSync, readFileSync, readdirSync } = require('node:fs');
 const { join } = require('node:path');
 const www = join(__dirname, '..', 'www');
 // Yüklenecek dosyalar sayfadakiyle aynı sırada ve aynı listeden gelsin.
@@ -109,6 +109,11 @@ if (!secilen.length) {
   for (const f of istenen) if (!liste.includes(f)) hatalar.push(`sw.js listesinde yok: ${f}`);
   // Sayfada geçen her emojinin çizimi olmalı.
   for (const d of [...dosyalar.filter(x => !x.includes('resimler')), 'js/arayuz.js']) for (const e of new Set(readFileSync(join(www, d), 'utf8').match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu) ?? [])) if (!'↔↩'.includes(e) && !O.CIZIMLER[e]) hatalar.push(`çizimi yok: ${e} (${d}); araclar/resimler.mjs çalıştırılmalı`);
+  // Listedeki her kaydın dosyası olmalı. Kaydı olmayan cümleyi cihaz okur; bu yüzden hata değil, uyarıdır.
+  require(join(www, 'js/sesler.js'));
+  const kayitlar = new Set(readdirSync(join(www, 'ses')).flatMap(d => readdirSync(join(www, 'ses', d)).map(x => x.replace('.mp3', '')))), cumleler = [...require('./sozler.cjs')(O).keys()], kayitsiz = cumleler.filter(c => !O.sesler.has(O.sesKodu(c)));
+  for (const kod of O.sesler) if (!kayitlar.has(kod)) hatalar.push(`ses kaydı yok: ${kod}`);
+  console.log(`Ses: ${cumleler.length} cümlenin ${kayitsiz.length ? `${kayitsiz.length} tanesinin kaydı yok; araclar/seslendir.mjs çalıştırılmalı. Örnek: ${kayitsiz.slice(0, 3).join(' ')}` : 'hepsinin kaydı var.'}`);
   // Programdaki her çıktının konusu ya da kapsam dışı kalma nedeni olmalı.
   const islenen = new Set(O.konular.flatMap(k => k.kod));
   for (const kod of Object.keys(O.PROGRAM)) if (islenen.has(kod) === kod in O.KAPSAM_DISI) hatalar.push(`${kod}: ${islenen.has(kod) ? 'hem konusu var hem kapsam dışı' : 'konusu yok'} · ${O.PROGRAM[kod]}`);
