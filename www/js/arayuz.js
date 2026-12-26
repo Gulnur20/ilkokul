@@ -22,7 +22,7 @@
   // Kaydı olan söz her cihazda okunur; olmayanın düğmesi yalnızca cihazda Türkçe ses varsa görünür (html.okur).
   const dinle = (metin, ad = 'Sesli oku') => `<button class="dinle ${O.kayitli(metin) ? 'kayitli' : ''}" data-dinle="${esc(metin)}" aria-label="${esc(ad)}">${HOPARLOR}</button>`;
   const sesDugme = () => `<button class="ses" data-is="ses" aria-pressed="${kayit.ses}" aria-label="Oyun sesi">${kayit.ses ? '🔔' : '🔕'}</button>`;
-  const ust = (geri, geriAd, baslik, alt) => `<header class="ust"><a class="geri" href="${geri}" aria-label="${geriAd}">${OK}</a><div><h1 tabindex="-1">${baslik}</h1>${alt ? `<p>${alt}</p>` : ''}</div>${sesDugme()}</header>`;
+  const ust = (geri, geriAd, baslik, alt) => `<header class="ust"><a class="geri" href="${geri}" aria-label="${geriAd}">${OK}</a><a class="logo" href="#/" aria-label="Ana ekran"><img src="simge-192.png" alt="" width="48" height="48"></a><div><h1 tabindex="-1">${baslik}</h1>${alt ? `<p>${alt}</p>` : ''}</div>${sesDugme()}</header>`;
   let bildirimSaati = 0;
   function bildir(metin) {
     const k = document.getElementById('bildirim');
