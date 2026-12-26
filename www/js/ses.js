@@ -29,7 +29,19 @@
     o.start(t);
     o.stop(t + sure + 0.02);
   }
+  // El çırpma: tiz tarafı süzülmüş, çok kısa bir hışırtı
+  function cirp() {
+    const n = Math.round(ctx.sampleRate * 0.12), b = ctx.createBuffer(1, n, ctx.sampleRate), v = b.getChannelData(0), k = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    for (let i = 0; i < n; i++) v[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.018));
+    k.buffer = b;
+    f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 0.8;
+    const g = ctx.createGain();
+    g.gain.value = 2.2;
+    k.connect(f).connect(g).connect(cikis);
+    k.start();
+  }
   const SESLER = {
+    alkis: cirp,
     tik: () => nota(520, 0, 0.06, 0.3, 700),
     dogru: () => [659, 880].forEach((f, i) => nota(f, i * 0.1, 0.2)),
     // Yanlışta ceza gibi değil, "bir daha bakalım" gibi iki yumuşak nota

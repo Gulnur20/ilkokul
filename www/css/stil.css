@@ -231,6 +231,11 @@ details li{margin-top:6px}
 .olmadi .panel,.acildi .panel{border-color:var(--kotu)}
 .acildi .panel h2{color:var(--kotu)}
 @keyframes gel{from{opacity:0;transform:translateY(12px)}}
+.heceler{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.heceler span{padding:0 10px;border:2px solid var(--murekkep);border-radius:12px;font-size:24px;font-weight:700;transition:transform .12s,background .12s}
+.heceler .sayildi{background:#fff0b0}
+.heceler .vurgu{background:var(--gunes);transform:scale(1.18)}
+.heceler button{display:grid;place-items:center;width:46px;height:46px;margin-left:4px;font-size:28px}
 
 /* Metin */
 .metin{position:relative;font-size:20px;line-height:1.65}

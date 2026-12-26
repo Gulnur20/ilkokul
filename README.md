@@ -16,6 +16,7 @@
 - Yanılan çocuk bir daha düşünür; yine olmazsa doğrusu nedeniyle birlikte gösterilir. Süre ve can yoktur
 - Bölüm bitince yanlışlar doğrularıyla listelenir ve yeniden çözülebilir
 - “Hatırla” düğmesi konunun kuralını kısaca anlatır
+- “Kaç hece?” konusunda cevaptan sonra heceler sırayla parlar ve her birinde el çırpılır
 - Günün 5 sorusu, karışık tekrar ve alıştırma. 1 ve 2. sınıfta alıştırma konu başına 36 seslendirilmiş sorudan gelir, 3 ve 4. sınıfta sorular her seferinde yeniden üretilir
 - Karne hangi konuda ne kadar ilerlendiğini ve tekrar edilecek konuları gösterir, yazdırılabilir
 - 1. sınıfta sorular kendiliğinden sesli okunur; bütün sınıflarda hoparlör düğmesi vardır

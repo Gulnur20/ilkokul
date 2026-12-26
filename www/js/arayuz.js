@@ -174,11 +174,30 @@
   const NASIL = { esle: 'Önce bir taşa, sonra eşine dokun.', sirala: 'Taşlara sırasıyla dokun.', yaz: 'Cevabı rakamlarla yaz.', ayir: 'Hangi kutuya gireceğine dokun.' };
   const ALKIS = ['Harika!', 'Aferin!', 'Bildin!', 'Süpersin!'];
 
+  // Hece alkışı: heceler sırayla parlar, her birinde el çırpılır. Hareket azaltılmışsa yalnızca renk değişir.
+  const HECE_ARA = 560;
+  let alkisSaati = 0;
+  const heceYazi = l => `<p class="heceler" id="heceler">${l.map(x => `<span>${bicim(x)}</span>`).join('')}<button data-is="alkis" aria-label="Heceleri yeniden alkışla">👏</button></p><p>${l.length} hece.</p>`;
+  function alkisla(gecikme = 0) {
+    clearInterval(alkisSaati);
+    const l = [...document.querySelectorAll('#heceler span')];
+    let i = 0;
+    const vur = () => {
+      l.forEach((x, j) => x.classList.toggle('vurgu', j === i));
+      if (i === l.length || !l[0]?.isConnected) return clearInterval(alkisSaati);
+      l[i++].classList.add('sayildi');
+      return O.cal('alkis');
+    };
+    l.forEach(x => x.classList.remove('vurgu', 'sayildi'));
+    alkisSaati = setTimeout(() => { vur(); alkisSaati = setInterval(vur, HECE_ARA); }, gecikme);
+    return gecikme + l.length * HECE_ARA;
+  }
+
   function tahtaCiz(odak) {
     const q = soru(), { h } = d;
     const noktalar = `<ol class="ilerleme" aria-label="${d.sorular.length} sorunun ${d.i + 1}. sorusu">${d.sorular.map((_, i) => `<li class="${i < d.i || (i === d.i && h.bitti) ? (d.sonuc[i] ? 'dogru' : 'yanlis') : i === d.i ? 'simdi' : ''}"></li>`).join('')}</ol>`;
     const durum = h.bitti ? (h.acildi ? 'acildi' : 'iyi') : h.mesaj ? 'olmadi' : '';
-    const panel = h.bitti ? `<h2>${h.acildi ? 'Doğrusu bu' : h.hata ? 'Şimdi oldu!' : ALKIS[d.i % ALKIS.length]}</h2>${q.acikla ? `<p>${bicim(q.acikla)}</p>` : ''}` : h.mesaj ? `<p>${bicim(h.mesaj)}</p>` : '';
+    const panel = h.bitti ? `<h2>${h.acildi ? 'Doğrusu bu' : h.hata ? 'Şimdi oldu!' : ALKIS[d.i % ALKIS.length]}</h2>${q.heceler ? heceYazi(q.heceler) : q.acikla ? `<p>${bicim(q.acikla)}</p>` : ''}` : h.mesaj ? `<p>${bicim(h.mesaj)}</p>` : '';
     bas(document.getElementById('tahta'), `<div class="soru">${noktalar}
         <div class="gorev">${O.yuz('Suna')}<div><p tabindex="-1" id="soruYazi">${bicim(q.soru)}${NASIL[q.tur] ? `<small>${NASIL[q.tur]}</small>` : ''}</p>${dinle(soruSoz(q), 'Soruyu sesli oku')}</div></div>
         ${q.gorsel ? `<div class="gorsel">${q.gorsel}</div>` : ''}</div>
@@ -201,7 +220,8 @@
     tahtaCiz('devam');
     const soz = `${acildi ? SOZ.dogrusu : h.hata ? SOZ.simdiOldu : SOZ.bildin} ${aciklama(q)}`;
     duyur(O.konus(soz));
-    if (q.konu.sinif === 1) O.anlat(soz, 450);
+    const bekle = q.heceler ? alkisla(450) : 450;
+    if (q.konu.sinif === 1) O.anlat(soz, bekle);
   }
   function olmadi(mesaj, odak) {
     const { h } = d;
@@ -342,6 +362,7 @@
   const ISLER = {
     ses() { kayit.ses = O.sesAcik = !kayit.ses; kaydet(); if (!kayit.ses) O.sus(); O.cal('tik'); document.querySelectorAll('.ses').forEach(x => { x.outerHTML = O.cizim(sesDugme()); }); document.querySelector('.ses')?.focus({ preventScroll: true }); },
     nasil: nasilAc,
+    alkis() { O.sus(); alkisla(); },
     kapat: () => pencere.close(),
     hatirla: () => pencereAc(`${hatirlaKart(soru().konu)}${KAPAT}`),
     metin() { const { metin } = soru(); pencereAc(`<article class="metin"><h2>${bicim(metin.baslik)}</h2>${dinle(metin.yazi, 'Metni sesli oku')}${paragraf(metin)}</article>${KAPAT}`); },
